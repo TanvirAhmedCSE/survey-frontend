@@ -2,16 +2,22 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api';
+import Icon from '../components/Icon.jsx';
+
+const TICK = { fill: '#6f6f76', fontSize: 12 };
 
 function Chart({ data }) {
   return (
-    <ResponsiveContainer width="100%" height={220}>
-      <BarChart data={data}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="name" />
-        <YAxis allowDecimals={false} />
-        <Tooltip />
-        <Bar dataKey="value" fill="#4f46e5" radius={[4, 4, 0, 0]} />
+    <ResponsiveContainer width="100%" height={230}>
+      <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+        <CartesianGrid stroke="#e5e5e8" vertical={false} />
+        <XAxis dataKey="name" tick={TICK} axisLine={false} tickLine={false} />
+        <YAxis allowDecimals={false} tick={TICK} axisLine={false} tickLine={false} />
+        <Tooltip
+          cursor={{ fill: '#f4f4f5' }}
+          contentStyle={{ borderRadius: 10, border: '1px solid #e5e5e8', boxShadow: 'none', fontSize: 13 }}
+        />
+        <Bar dataKey="value" name="Responses" fill="#111111" radius={[6, 6, 0, 0]} maxBarSize={56} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -50,44 +56,73 @@ export default function Responses() {
   }
 
   if (error) return <div className="alert">{error}</div>;
-  if (!data || !stats) return <p className="muted">Loading...</p>;
+  if (!data || !stats)
+    return <div className="splash"><Icon name="loader" size={28} spin /></div>;
 
   const questions = data.survey.questions;
 
   return (
     <>
-      <div className="row between wrap">
+      <Link to="/" className="back">
+        <Icon name="arrowLeft" size={16} />
+        All surveys
+      </Link>
+
+      <div className="page-head">
         <div>
-          <Link to="/" className="muted">← Back</Link>
-          <h1>{data.survey.title}</h1>
-          <p className="muted">{data.total} responses</p>
+          <h1 className="h1">{data.survey.title}</h1>
+          <p className="lead">Review answers, charts and raw responses.</p>
         </div>
         <button
           className="btn primary"
           disabled={data.total === 0}
           onClick={() => api.download(`/surveys/${id}/responses/export`, 'responses.csv')}
-        >⬇ Download CSV</button>
+        >
+          <Icon name="download" size={18} />
+          Download CSV
+        </button>
       </div>
 
-      <div className="tabs">
-        <button className={tab === 'summary' ? 'tab on' : 'tab'} onClick={() => setTab('summary')}>Summary</button>
-        <button className={tab === 'table' ? 'tab on' : 'tab'} onClick={() => setTab('table')}>Responses</button>
+      <div className="stats">
+        <div className="stat"><small>Total responses</small><strong>{data.total}</strong></div>
+        <div className="stat"><small>Questions</small><strong>{questions.length}</strong></div>
       </div>
 
-      {data.total === 0 && <div className="card center muted">No responses yet. Share your link!</div>}
+      {data.total === 0 && (
+        <div className="empty bordered">
+          <span className="empty-icon"><Icon name="inbox" size={26} /></span>
+          <h3>No responses yet</h3>
+          <p>Share your survey link to start collecting answers.</p>
+        </div>
+      )}
+
+      {data.total > 0 && (
+        <div className="seg" role="tablist">
+          <button className={tab === 'summary' ? 'active' : ''} onClick={() => setTab('summary')}>Summary</button>
+          <button className={tab === 'table' ? 'active' : ''} onClick={() => setTab('table')}>Responses</button>
+        </div>
+      )}
 
       {data.total > 0 && tab === 'summary' &&
         stats.questions.map((q, i) => (
-          <div className="card" key={q.id}>
-            <h3>Q{i + 1}. {q.label}</h3>
-            <p className="muted">{q.answered} answered</p>
+          <div className="panel stack" key={q.id}>
+            <div className="rcard-head">
+              <span className="q-num">{i + 1}</span>
+              <div>
+                <h3 className="h3">{q.label}</h3>
+                <p>{q.answered} answered</p>
+              </div>
+            </div>
             {q.type === 'mcq' && (
               <Chart data={Object.entries(q.counts).map(([name, value]) => ({ name, value }))} />
             )}
             {q.type === 'rating' && (
               <>
-                <p><strong>Average: {q.average} ★</strong></p>
-                <Chart data={Object.entries(q.distribution).map(([name, value]) => ({ name: `${name}★`, value }))} />
+                <div className="avg">
+                  <strong>{q.average}</strong>
+                  <span>average out of 5</span>
+                </div>
+                <Chart data={Object.entries(q.distribution).map(([name, value]) => ({ name: `${name} star`, value }))} />
               </>
             )}
             {q.type === 'text' && (
@@ -103,7 +138,7 @@ export default function Responses() {
         ))}
 
       {data.total > 0 && tab === 'table' && (
-        <div className="card table-wrap">
+        <div className="panel table-wrap">
           <table>
             <thead>
               <tr>
@@ -115,9 +150,14 @@ export default function Responses() {
             <tbody>
               {data.responses.map((r) => (
                 <tr key={r.id}>
-                  <td>{new Date(r.submittedAt).toLocaleString()}</td>
-                  {questions.map((q) => <td key={q.id}>{r.answers[q.id] ?? '—'}</td>)}
-                  <td><button className="btn danger sm" onClick={() => removeResponse(r.id)}>Delete</button></td>
+                  <td className="cell-muted">{new Date(r.submittedAt).toLocaleString()}</td>
+                  {questions.map((q) => <td key={q.id}>{r.answers[q.id] ?? '-'}</td>)}
+                  <td>
+                    <button className="btn danger sm" onClick={() => removeResponse(r.id)}>
+                      <Icon name="trash" size={14} />
+                      Delete
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

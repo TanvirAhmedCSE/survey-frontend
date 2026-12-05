@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth.jsx';
+import Icon from '../components/Icon.jsx';
+
+const POINTS = [
+  'Drag and drop question builder',
+  'Show or hide questions based on earlier answers',
+  'Live charts and one-click CSV export',
+];
 
 export default function AuthPage({ mode }) {
   const isReg = mode === 'register';
@@ -32,26 +39,55 @@ export default function AuthPage({ mode }) {
   }
 
   return (
-    <div className="auth-wrap">
-      <form className="card auth" onSubmit={submit}>
-        <h1>{isReg ? 'Create account' : 'Welcome back'}</h1>
-        {error && <div className="alert">{error}</div>}
-        {isReg && (
-          <label>Name<input value={form.name} onChange={set('name')} required minLength={2} /></label>
-        )}
-        <label>Email<input type="email" value={form.email} onChange={set('email')} required /></label>
-        <label>Password<input type="password" value={form.password} onChange={set('password')} required minLength={6} /></label>
-        <button className="btn primary" disabled={busy}>
-          {busy ? 'Please wait...' : isReg ? 'Register' : 'Login'}
-        </button>
-        <p className="muted center">
-          {isReg ? (
-            <>Already have an account? <Link to="/login">Login</Link></>
-          ) : (
-            <>No account? <Link to="/register">Register</Link></>
+    <div className="auth-page">
+      <aside className="auth-aside">
+        <span className="brand">
+          <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
+          Survey Builder
+        </span>
+        <div>
+          <h2 className="auth-display">Ask better.<br />Get answers<br />that count.</h2>
+          <ul className="auth-points">
+            {POINTS.map((p) => (
+              <li key={p}>
+                <span className="tick"><Icon name="check" size={14} /></span>
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="auth-foot">Share one public link. Respondents never need an account.</p>
+      </aside>
+
+      <main className="auth-main">
+        <form className="auth-form" onSubmit={submit}>
+          <span className="brand auth-mobile-brand">
+            <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
+            Survey Builder
+          </span>
+          <div>
+            <h1 className="h1">{isReg ? 'Create your account' : 'Welcome back'}</h1>
+            <p className="lead">{isReg ? 'Start building surveys in a minute.' : 'Log in to manage your surveys.'}</p>
+          </div>
+          {error && <div className="alert">{error}</div>}
+          {isReg && (
+            <label className="field">Name<input value={form.name} onChange={set('name')} required minLength={2} autoComplete="name" /></label>
           )}
-        </p>
-      </form>
+          <label className="field">Email<input type="email" value={form.email} onChange={set('email')} required autoComplete="email" /></label>
+          <label className="field">Password<input type="password" value={form.password} onChange={set('password')} required minLength={6} autoComplete={isReg ? 'new-password' : 'current-password'} /></label>
+          <button className="btn primary block" disabled={busy}>
+            {busy ? <Icon name="loader" spin /> : null}
+            {busy ? 'Please wait' : isReg ? 'Create account' : 'Log in'}
+          </button>
+          <p className="switch">
+            {isReg ? (
+              <>Already have an account? <Link to="/login">Log in</Link></>
+            ) : (
+              <>New here? <Link to="/register">Create an account</Link></>
+            )}
+          </p>
+        </form>
+      </main>
     </div>
   );
 }

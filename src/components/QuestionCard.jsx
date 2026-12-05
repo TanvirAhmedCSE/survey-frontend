@@ -1,7 +1,9 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import Icon from './Icon.jsx';
 
 const TYPE_LABEL = { mcq: 'Multiple choice', text: 'Short text', rating: 'Star rating (1-5)' };
+const TYPE_ICON = { mcq: 'list', text: 'type', rating: 'star' };
 
 function defaultVal(src) {
   if (!src) return '';
@@ -18,6 +20,8 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.6 : 1,
+    position: 'relative',
+    zIndex: isDragging ? 5 : undefined,
   };
 
   const earlier = all.slice(0, index);
@@ -33,52 +37,74 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
     onChange({ options: q.options.map((o, idx) => (idx === i ? v : o)) });
 
   return (
-    <div className="card q" ref={setNodeRef} style={style}>
-      <div className="row between">
+    <div className="panel stack" ref={setNodeRef} style={style}>
+      <div className="q-head">
         <div className="row gap">
-          <span className="handle" title="Drag to reorder" {...attributes} {...listeners}>⠿</span>
-          <strong>Q{index + 1}</strong>
-          <span className="badge">{TYPE_LABEL[q.type]}</span>
+          <span className="handle" title="Drag to reorder" {...attributes} {...listeners}>
+            <Icon name="grip" size={18} />
+          </span>
+          <span className="q-num">{index + 1}</span>
+          <span className="type-pill">
+            <Icon name={TYPE_ICON[q.type]} size={13} />
+            {TYPE_LABEL[q.type]}
+          </span>
         </div>
-        <button className="btn danger sm" onClick={onDelete}>Delete</button>
+        <button className="btn danger ghost sm icon-only" onClick={onDelete} aria-label="Delete question" title="Delete question">
+          <Icon name="trash" size={16} />
+        </button>
       </div>
 
       <input
-        placeholder="Question text"
+        className="q-label-input"
+        placeholder="Type your question"
         value={q.label}
         onChange={(e) => onChange({ label: e.target.value })}
       />
 
       {q.type === 'mcq' && (
-        <div className="options">
+        <div className="opt-list">
           {q.options.map((o, i) => (
-            <div className="row gap" key={i}>
-              <span className="muted">○</span>
+            <div className="opt-row" key={i}>
+              <Icon name="circle" size={18} className="dot" />
               <input value={o} onChange={(e) => setOption(i, e.target.value)} />
               <button
-                className="btn ghost sm"
+                className="btn ghost sm icon-only"
                 disabled={q.options.length <= 2}
                 onClick={() => onChange({ options: q.options.filter((_, idx) => idx !== i) })}
-              >✕</button>
+                aria-label="Remove option"
+                title="Remove option"
+              >
+                <Icon name="x" size={16} />
+              </button>
             </div>
           ))}
-          <button
-            className="btn sm"
-            onClick={() => onChange({ options: [...q.options, `Option ${q.options.length + 1}`] })}
-          >+ Add option</button>
+          <div>
+            <button
+              className="btn sm"
+              onClick={() => onChange({ options: [...q.options, `Option ${q.options.length + 1}`] })}
+            >
+              <Icon name="plus" size={15} />
+              Add option
+            </button>
+          </div>
         </div>
       )}
 
-      {q.type === 'text' && <div className="muted">Respondent will see a text box.</div>}
-      {q.type === 'rating' && <div className="muted">Respondent will see ★★★★★</div>}
+      {q.type === 'text' && (
+        <div className="q-hint"><Icon name="type" size={16} />Respondents will see a text box.</div>
+      )}
+      {q.type === 'rating' && (
+        <div className="q-hint"><Icon name="star" size={16} />Respondents will pick 1 to 5 stars.</div>
+      )}
 
-      <div className="row gap wrap footer">
+      <div className="q-foot">
         <label className="check">
           <input
             type="checkbox"
             checked={!!q.required}
             onChange={(e) => onChange({ required: e.target.checked })}
-          /> Required
+          />
+          <span>Required</span>
         </label>
 
         <label className="check">
@@ -91,12 +117,14 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
                 ? setCond(earlier[0].id, 'equals', defaultVal(earlier[0]))
                 : onChange({ condition: undefined })
             }
-          /> Show only if...
+          />
+          <span>Show only if</span>
         </label>
       </div>
 
       {cond && (
-        <div className="row gap wrap cond">
+        <div className="cond">
+          <span className="cond-label">This question appears only when</span>
           <select
             value={cond.questionId}
             onChange={(e) => {

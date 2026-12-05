@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { publicLink } from '../utils/logic';
+import Icon from '../components/Icon.jsx';
 
 export default function Dashboard() {
   const [surveys, setSurveys] = useState(null);
@@ -42,39 +43,82 @@ export default function Dashboard() {
     setTimeout(() => setCopied(''), 1500);
   }
 
+  const totalResponses = surveys ? surveys.reduce((n, s) => n + s._count.responses, 0) : 0;
+  const publishedCount = surveys ? surveys.filter((s) => s.isPublished).length : 0;
+
   return (
     <>
-      <div className="row between">
-        <h1>My Surveys</h1>
-        <Link to="/surveys/new" className="btn primary">+ New Survey</Link>
+      <div className="page-head">
+        <div>
+          <h1 className="h1">My surveys</h1>
+          <p className="lead">Build, share and review everything in one place.</p>
+        </div>
+        <Link to="/surveys/new" className="btn primary">
+          <Icon name="plus" size={18} />
+          New survey
+        </Link>
       </div>
+
       {error && <div className="alert">{error}</div>}
-      {!surveys && !error && <p className="muted">Loading...</p>}
-      {surveys?.length === 0 && (
-        <div className="card center muted">No surveys yet. Create your first one!</div>
+      {!surveys && !error && (
+        <div className="splash"><Icon name="loader" size={28} spin /></div>
       )}
-      <div className="list">
+
+      {surveys && surveys.length > 0 && (
+        <div className="stats">
+          <div className="stat"><small>Total surveys</small><strong>{surveys.length}</strong></div>
+          <div className="stat"><small>Published</small><strong>{publishedCount}</strong></div>
+          <div className="stat"><small>Responses collected</small><strong>{totalResponses}</strong></div>
+        </div>
+      )}
+
+      {surveys?.length === 0 && (
+        <div className="empty bordered">
+          <span className="empty-icon"><Icon name="clipboard" size={26} /></span>
+          <h3>No surveys yet</h3>
+          <p>Create your first survey and share the link.</p>
+          <Link to="/surveys/new" className="btn primary">
+            <Icon name="plus" size={18} />
+            Create survey
+          </Link>
+        </div>
+      )}
+
+      <div className="slist">
         {surveys?.map((s) => (
-          <div className="card row between wrap" key={s.id}>
-            <div>
-              <h3>{s.title}</h3>
-              <span className={`badge ${s.isPublished ? 'ok' : ''}`}>
-                {s.isPublished ? 'Published' : 'Draft'}
-              </span>{' '}
-              <span className="muted">{s._count.responses} responses</span>
+          <div className="srow" key={s.id}>
+            <span className="srow-icon"><Icon name="clipboard" size={22} /></span>
+            <div className="srow-main">
+              <div className="srow-title">{s.title}</div>
+              <div className="srow-meta">
+                <span className={`pill ${s.isPublished ? 'ok' : 'draft'}`}>
+                  {s.isPublished ? 'Published' : 'Draft'}
+                </span>
+                <span>{s._count.responses} {s._count.responses === 1 ? 'response' : 'responses'}</span>
+              </div>
             </div>
-            <div className="row gap wrap">
-              <Link to={`/surveys/${s.id}/edit`} className="btn">Edit</Link>
-              <Link to={`/surveys/${s.id}/responses`} className="btn">Responses</Link>
-              <button className="btn" disabled={busyId === s.id} onClick={() => duplicate(s)}>
-                {busyId === s.id ? 'Copying...' : 'Duplicate'}
+            <div className="srow-actions">
+              <Link to={`/surveys/${s.id}/edit`} className="btn sm">
+                <Icon name="pencil" size={15} />
+                Edit
+              </Link>
+              <Link to={`/surveys/${s.id}/responses`} className="btn sm">
+                <Icon name="chart" size={15} />
+                Responses
+              </Link>
+              <button className="btn sm" disabled={busyId === s.id} onClick={() => duplicate(s)}>
+                <Icon name={busyId === s.id ? 'loader' : 'copy'} size={15} spin={busyId === s.id} />
+                {busyId === s.id ? 'Copying' : 'Duplicate'}
               </button>
               {s.isPublished && (
-                <button className="btn" onClick={() => copy(s)}>
-                  {copied === s.id ? 'Copied ✓' : 'Copy link'}
+                <button className="btn sm" onClick={() => copy(s)}>
+                  <Icon name={copied === s.id ? 'check' : 'link'} size={15} />
+                  {copied === s.id ? 'Copied' : 'Copy link'}
                 </button>
               )}
-              <button className="btn danger" onClick={() => remove(s)}>Delete</button>
+              <button className="btn sm danger icon-only" onClick={() => remove(s)} aria-label={`Delete ${s.title}`} title="Delete">
+                <Icon name="trash" size={16} />
+              </button>
             </div>
           </div>
         ))}

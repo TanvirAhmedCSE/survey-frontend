@@ -8,9 +8,16 @@ import {
 } from '@dnd-kit/sortable';
 import { api } from '../api';
 import QuestionCard from '../components/QuestionCard.jsx';
+import Icon from '../components/Icon.jsx';
 import { publicLink } from '../utils/logic';
 
 const uid = () => 'q' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+
+const ADD_TYPES = [
+  { type: 'mcq', icon: 'list', title: 'Multiple choice', hint: 'Pick one answer from a list' },
+  { type: 'text', icon: 'type', title: 'Short text', hint: 'A free text answer' },
+  { type: 'rating', icon: 'star', title: 'Star rating', hint: 'A score from 1 to 5' },
+];
 
 function newQuestion(type) {
   return {
@@ -127,7 +134,7 @@ export default function Builder() {
     setBusy(true);
     setMsg({ type: '', text: '' });
     const s = await save();
-    if (s) setMsg({ type: 'ok', text: 'Saved ✓' });
+    if (s) setMsg({ type: 'ok', text: 'Saved' });
     setBusy(false);
   }
 
@@ -145,7 +152,7 @@ export default function Builder() {
         const p = await api.patch(`/surveys/${s.id}/publish`, { slug: wanted || undefined });
         setMeta({ slug: p.slug, isPublished: true });
         setSlugInput(p.slug);
-        setMsg({ type: 'ok', text: 'Published ✓' });
+        setMsg({ type: 'ok', text: 'Published' });
         if (isNew) nav(`/surveys/${s.id}/edit`, { replace: true });
       } catch (e) {
         setMsg({ type: 'error', text: e.message });
@@ -172,41 +179,61 @@ export default function Builder() {
     setTimeout(() => setCopied(false), 1500);
   }
 
-  if (loading) return <p className="muted">Loading...</p>;
+  if (loading)
+    return <div className="splash"><Icon name="loader" size={28} spin /></div>;
 
   return (
     <>
-      <div className="row between wrap">
-        <Link to="/" className="muted">← Back</Link>
+      <div className="builder-bar">
+        <Link to="/" className="back">
+          <Icon name="arrowLeft" size={16} />
+          All surveys
+        </Link>
         <div className="row gap wrap">
-          {msg.text && <span className={msg.type === 'error' ? 'err-text' : 'ok-text'}>{msg.text}</span>}
+          {msg.text && (
+            <span className={`note ${msg.type === 'error' ? 'error' : 'ok'}`}>
+              <Icon name={msg.type === 'error' ? 'alert' : 'check'} size={16} />
+              {msg.text}
+            </span>
+          )}
           <button className="btn" onClick={onSave} disabled={busy}>Save</button>
           {meta.isPublished ? (
             <button className="btn" onClick={onUnpublish} disabled={busy}>Unpublish</button>
           ) : null}
           <button className="btn primary" onClick={onPublish} disabled={busy || questions.length === 0}>
-            {meta.isPublished ? 'Save & Re-publish' : 'Publish'}
+            {busy ? <Icon name="loader" size={16} spin /> : null}
+            {meta.isPublished ? 'Save and re-publish' : 'Publish'}
           </button>
         </div>
       </div>
 
       {meta.isPublished && meta.slug && (
-        <div className="card link-box row between wrap">
+        <div className="panel linkbox">
           <code>{publicLink(meta.slug)}</code>
           <div className="row gap">
-            <a className="btn sm" href={publicLink(meta.slug)} target="_blank" rel="noreferrer">Open</a>
-            <button className="btn sm" onClick={copy}>{copied ? 'Copied ✓' : 'Copy'}</button>
+            <a className="btn sm" href={publicLink(meta.slug)} target="_blank" rel="noreferrer">
+              <Icon name="external" size={15} />
+              Open
+            </a>
+            <button className="btn sm" onClick={copy}>
+              <Icon name={copied ? 'check' : 'copy'} size={15} />
+              {copied ? 'Copied' : 'Copy'}
+            </button>
           </div>
         </div>
       )}
 
-      <div className="card">
-        <div>
-          <strong>Public link name</strong>{' '}
-          <span className="muted">(optional: a-z, 0-9, hyphens)</span>
+      <div className="panel stack">
+        <input className="title-input" placeholder="Survey title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <textarea className="desc-input" placeholder="Add a short description (optional)" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+      </div>
+
+      <div className="panel stack">
+        <div className="panel-title">
+          Public link name<small>Optional. Use a-z, 0-9 and hyphens.</small>
         </div>
-        <div className="row gap slug-row">
-          <span className="muted slug-prefix">{window.location.origin}/s/</span>
+        <div className="slug-row">
+          <span className="slug-prefix">{window.location.origin}/s/</span>
           <input
             placeholder="customer-feedback"
             value={slugInput}
@@ -216,11 +243,6 @@ export default function Builder() {
         {meta.isPublished && meta.slug && slugInput.trim() && slugInput.trim() !== meta.slug && (
           <span className="err-text">Re-publishing will change the link. The old link will stop working.</span>
         )}
-      </div>
-
-      <div className="card">
-        <input className="title-input" placeholder="Survey title" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <textarea placeholder="Description (optional)" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -238,13 +260,24 @@ export default function Builder() {
         </SortableContext>
       </DndContext>
 
-      {questions.length === 0 && <div className="card center muted">Add your first question 👇</div>}
+      {questions.length === 0 && (
+        <div className="empty bordered" style={{ marginBottom: '1rem', padding: '2.5rem 1rem' }}>
+          <h3>No questions yet</h3>
+          <p>Pick a question type below to get started.</p>
+        </div>
+      )}
 
-      <div className="card row gap wrap center-row">
-        <span className="muted">Add question:</span>
-        <button className="btn" onClick={() => setQuestions((l) => [...l, newQuestion('mcq')])}>+ Multiple choice</button>
-        <button className="btn" onClick={() => setQuestions((l) => [...l, newQuestion('text')])}>+ Short text</button>
-        <button className="btn" onClick={() => setQuestions((l) => [...l, newQuestion('rating')])}>+ Rating</button>
+      <div className="panel stack">
+        <div className="panel-title">Add a question</div>
+        <div className="add-grid">
+          {ADD_TYPES.map((t) => (
+            <button key={t.type} className="add-tile" onClick={() => setQuestions((l) => [...l, newQuestion(t.type)])}>
+              <span className="tile-icon"><Icon name={t.icon} size={20} /></span>
+              <strong>{t.title}</strong>
+              <small>{t.hint}</small>
+            </button>
+          ))}
+        </div>
       </div>
     </>
   );
