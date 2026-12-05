@@ -61,6 +61,7 @@ export default function Builder() {
   const [msg, setMsg] = useState({ type: '', text: '' });
   const [copied, setCopied] = useState(false);
   const [slugInput, setSlugInput] = useState('');
+  const [createdId, setCreatedId] = useState(null); // new survey saved but not yet navigated
 
   const setQuestions = (fn) =>
     setQuestionsRaw((prev) => sanitize(typeof fn === 'function' ? fn(prev) : fn));
@@ -106,12 +107,14 @@ export default function Builder() {
     }
     const payload = { title, description, questions };
     try {
-      if (isNew) {
+      const sid = id || createdId;
+      if (!sid) {
         const s = await api.post('/surveys', payload);
+        setCreatedId(s.id); // later saves/publish retries update this survey, not create another
         if (goToEdit) nav(`/surveys/${s.id}/edit`, { replace: true });
         return s;
       }
-      const s = await api.patch(`/surveys/${id}`, payload);
+      const s = await api.patch(`/surveys/${sid}`, payload);
       setMeta({ slug: s.slug, isPublished: s.isPublished });
       return s;
     } catch (e) {
