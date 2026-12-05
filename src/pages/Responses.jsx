@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api';
@@ -24,14 +24,30 @@ export default function Responses() {
   const [tab, setTab] = useState('summary');
   const [error, setError] = useState('');
 
+  const load = useCallback(
+    () =>
+      Promise.all([api.get(`/surveys/${id}/responses`), api.get(`/surveys/${id}/analytics`)])
+        .then(([r, a]) => {
+          setData(r);
+          setStats(a);
+        })
+        .catch((e) => setError(e.message)),
+    [id]
+  );
+
   useEffect(() => {
-    Promise.all([api.get(`/surveys/${id}/responses`), api.get(`/surveys/${id}/analytics`)])
-      .then(([r, a]) => {
-        setData(r);
-        setStats(a);
-      })
-      .catch((e) => setError(e.message));
-  }, [id]);
+    load();
+  }, [load]);
+
+  async function removeResponse(rid) {
+    if (!window.confirm('Delete this response? This cannot be undone.')) return;
+    try {
+      await api.del(`/surveys/${id}/responses/${rid}`);
+      await load(); // refresh table + charts
+    } catch (e) {
+      setError(e.message);
+    }
+  }
 
   if (error) return <div className="alert">{error}</div>;
   if (!data || !stats) return <p className="muted">Loading...</p>;
@@ -93,6 +109,7 @@ export default function Responses() {
               <tr>
                 <th>Submitted</th>
                 {questions.map((q) => <th key={q.id}>{q.label}</th>)}
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -100,6 +117,7 @@ export default function Responses() {
                 <tr key={r.id}>
                   <td>{new Date(r.submittedAt).toLocaleString()}</td>
                   {questions.map((q) => <td key={q.id}>{r.answers[q.id] ?? '—'}</td>)}
+                  <td><button className="btn danger sm" onClick={() => removeResponse(r.id)}>Delete</button></td>
                 </tr>
               ))}
             </tbody>

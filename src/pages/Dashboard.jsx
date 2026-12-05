@@ -7,6 +7,7 @@ export default function Dashboard() {
   const [surveys, setSurveys] = useState(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
+  const [busyId, setBusyId] = useState('');
 
   useEffect(() => {
     api.get('/surveys').then(setSurveys).catch((e) => setError(e.message));
@@ -19,6 +20,19 @@ export default function Dashboard() {
       setSurveys((list) => list.filter((x) => x.id !== s.id));
     } catch (e) {
       setError(e.message);
+    }
+  }
+
+  async function duplicate(s) {
+    setBusyId(s.id);
+    setError('');
+    try {
+      const copy = await api.post(`/surveys/${s.id}/duplicate`);
+      setSurveys((list) => [{ ...copy, _count: { responses: 0 } }, ...list]);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusyId('');
     }
   }
 
@@ -52,6 +66,9 @@ export default function Dashboard() {
             <div className="row gap wrap">
               <Link to={`/surveys/${s.id}/edit`} className="btn">Edit</Link>
               <Link to={`/surveys/${s.id}/responses`} className="btn">Responses</Link>
+              <button className="btn" disabled={busyId === s.id} onClick={() => duplicate(s)}>
+                {busyId === s.id ? 'Copying...' : 'Duplicate'}
+              </button>
               {s.isPublished && (
                 <button className="btn" onClick={() => copy(s)}>
                   {copied === s.id ? 'Copied ✓' : 'Copy link'}

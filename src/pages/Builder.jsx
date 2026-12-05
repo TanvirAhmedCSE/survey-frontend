@@ -60,6 +60,7 @@ export default function Builder() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState({ type: '', text: '' });
   const [copied, setCopied] = useState(false);
+  const [slugInput, setSlugInput] = useState('');
 
   const setQuestions = (fn) =>
     setQuestionsRaw((prev) => sanitize(typeof fn === 'function' ? fn(prev) : fn));
@@ -78,6 +79,7 @@ export default function Builder() {
         setDescription(s.description || '');
         setQuestionsRaw(s.questions || []);
         setMeta({ slug: s.slug, isPublished: s.isPublished });
+        setSlugInput(s.slug || '');
       })
       .catch((e) => setMsg({ type: 'error', text: e.message }))
       .finally(() => setLoading(false));
@@ -127,13 +129,19 @@ export default function Builder() {
   }
 
   async function onPublish() {
+    const wanted = slugInput.trim().toLowerCase();
+    if (wanted && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(wanted)) {
+      setMsg({ type: 'error', text: 'Link name: only a-z, 0-9 and hyphens (e.g. customer-feedback)' });
+      return;
+    }
     setBusy(true);
     setMsg({ type: '', text: '' });
     const s = await save({ goToEdit: false });
     if (s) {
       try {
-        const p = await api.patch(`/surveys/${s.id}/publish`);
+        const p = await api.patch(`/surveys/${s.id}/publish`, { slug: wanted || undefined });
         setMeta({ slug: p.slug, isPublished: true });
+        setSlugInput(p.slug);
         setMsg({ type: 'ok', text: 'Published ✓' });
         if (isNew) nav(`/surveys/${s.id}/edit`, { replace: true });
       } catch (e) {
@@ -188,6 +196,24 @@ export default function Builder() {
           </div>
         </div>
       )}
+
+      <div className="card">
+        <div>
+          <strong>Public link name</strong>{' '}
+          <span className="muted">(optional: a-z, 0-9, hyphens)</span>
+        </div>
+        <div className="row gap slug-row">
+          <span className="muted slug-prefix">{window.location.origin}/s/</span>
+          <input
+            placeholder="customer-feedback"
+            value={slugInput}
+            onChange={(e) => setSlugInput(e.target.value.toLowerCase())}
+          />
+        </div>
+        {meta.isPublished && meta.slug && slugInput.trim() && slugInput.trim() !== meta.slug && (
+          <span className="err-text">Re-publishing will change the link. The old link will stop working.</span>
+        )}
+      </div>
 
       <div className="card">
         <input className="title-input" placeholder="Survey title" value={title} onChange={(e) => setTitle(e.target.value)} />
