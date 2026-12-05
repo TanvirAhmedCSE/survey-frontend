@@ -1,0 +1,222 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors,
+} from '@dnd-kit/core';
+import {
+  SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { api } from '../api';
+import QuestionCard from '../components/QuestionCard.jsx';
+import { publicLink } from '../utils/logic';
+
+const uid = () => 'q' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+
+function newQuestion(type) {
+  return {
+    id: uid(),
+    type,
+    label: '',
+    required: false,
+    ...(type === 'mcq' && { options: ['Option 1', 'Option 2'] }),
+  };
+}
+
+// a condition may only point to an EARLIER question (backend enforces this too)
+function sanitize(list) {
+  return list.map((q, i) => {
+    if (q.condition && !list.slice(0, i).some((p) => p.id === q.condition.questionId)) {
+      const { condition, ...rest } = q;
+      return rest;
+    }
+    return q;
+  });
+}
+
+function checkQuestions(title, questions) {
+  if (!title.trim()) return 'Survey title is required';
+  for (let i = 0; i < questions.length; i++) {
+    const q = questions[i];
+    if (!q.label.trim()) return `Q${i + 1}: question text is empty`;
+    if (q.type === 'mcq' && q.options.some((o) => !o.trim())) return `Q${i + 1}: option text is empty`;
+    if (q.condition) {
+      const c = q.condition;
+      if ((c.equals ?? c.notEquals ?? '') === '') return `Q${i + 1}: set the condition value`;
+    }
+  }
+  return '';
+}
+
+export default function Builder() {
+  const { id } = useParams();
+  const isNew = !id;
+  const nav = useNavigate();
+
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [questions, setQuestionsRaw] = useState([]);
+  const [meta, setMeta] = useState({ slug: null, isPublished: false });
+  const [loading, setLoading] = useState(!isNew);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState({ type: '', text: '' });
+  const [copied, setCopied] = useState(false);
+
+  const setQuestions = (fn) =>
+    setQuestionsRaw((prev) => sanitize(typeof fn === 'function' ? fn(prev) : fn));
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  useEffect(() => {
+    if (isNew) return;
+    api
+      .get(`/surveys/${id}`)
+      .then((s) => {
+        setTitle(s.title);
+        setDescription(s.description || '');
+        setQuestionsRaw(s.questions || []);
+        setMeta({ slug: s.slug, isPublished: s.isPublished });
+      })
+      .catch((e) => setMsg({ type: 'error', text: e.message }))
+      .finally(() => setLoading(false));
+  }, [id, isNew]);
+
+  const update = (qid, patch) =>
+    setQuestions((list) => list.map((q) => (q.id === qid ? { ...q, ...patch } : q)));
+
+  const onDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id) return;
+    setQuestions((list) => {
+      const from = list.findIndex((q) => q.id === active.id);
+      const to = list.findIndex((q) => q.id === over.id);
+      return arrayMove(list, from, to);
+    });
+  };
+
+  // returns saved survey, or null on failure
+  async function save({ goToEdit = true } = {}) {
+    const problem = checkQuestions(title, questions);
+    if (problem) {
+      setMsg({ type: 'error', text: problem });
+      return null;
+    }
+    const payload = { title, description, questions };
+    try {
+      if (isNew) {
+        const s = await api.post('/surveys', payload);
+        if (goToEdit) nav(`/surveys/${s.id}/edit`, { replace: true });
+        return s;
+      }
+      const s = await api.patch(`/surveys/${id}`, payload);
+      setMeta({ slug: s.slug, isPublished: s.isPublished });
+      return s;
+    } catch (e) {
+      setMsg({ type: 'error', text: e.message });
+      return null;
+    }
+  }
+
+  async function onSave() {
+    setBusy(true);
+    setMsg({ type: '', text: '' });
+    const s = await save();
+    if (s) setMsg({ type: 'ok', text: 'Saved ✓' });
+    setBusy(false);
+  }
+
+  async function onPublish() {
+    setBusy(true);
+    setMsg({ type: '', text: '' });
+    const s = await save({ goToEdit: false });
+    if (s) {
+      try {
+        const p = await api.patch(`/surveys/${s.id}/publish`);
+        setMeta({ slug: p.slug, isPublished: true });
+        setMsg({ type: 'ok', text: 'Published ✓' });
+        if (isNew) nav(`/surveys/${s.id}/edit`, { replace: true });
+      } catch (e) {
+        setMsg({ type: 'error', text: e.message });
+      }
+    }
+    setBusy(false);
+  }
+
+  async function onUnpublish() {
+    setBusy(true);
+    try {
+      await api.patch(`/surveys/${id}/unpublish`);
+      setMeta((m) => ({ ...m, isPublished: false }));
+      setMsg({ type: 'ok', text: 'Unpublished. The link no longer works.' });
+    } catch (e) {
+      setMsg({ type: 'error', text: e.message });
+    }
+    setBusy(false);
+  }
+
+  async function copy() {
+    await navigator.clipboard.writeText(publicLink(meta.slug));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
+
+  if (loading) return <p className="muted">Loading...</p>;
+
+  return (
+    <>
+      <div className="row between wrap">
+        <Link to="/" className="muted">← Back</Link>
+        <div className="row gap wrap">
+          {msg.text && <span className={msg.type === 'error' ? 'err-text' : 'ok-text'}>{msg.text}</span>}
+          <button className="btn" onClick={onSave} disabled={busy}>Save</button>
+          {meta.isPublished ? (
+            <button className="btn" onClick={onUnpublish} disabled={busy}>Unpublish</button>
+          ) : null}
+          <button className="btn primary" onClick={onPublish} disabled={busy || questions.length === 0}>
+            {meta.isPublished ? 'Save & Re-publish' : 'Publish'}
+          </button>
+        </div>
+      </div>
+
+      {meta.isPublished && meta.slug && (
+        <div className="card link-box row between wrap">
+          <code>{publicLink(meta.slug)}</code>
+          <div className="row gap">
+            <a className="btn sm" href={publicLink(meta.slug)} target="_blank" rel="noreferrer">Open</a>
+            <button className="btn sm" onClick={copy}>{copied ? 'Copied ✓' : 'Copy'}</button>
+          </div>
+        </div>
+      )}
+
+      <div className="card">
+        <input className="title-input" placeholder="Survey title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <textarea placeholder="Description (optional)" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+      </div>
+
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <SortableContext items={questions.map((q) => q.id)} strategy={verticalListSortingStrategy}>
+          {questions.map((q, i) => (
+            <QuestionCard
+              key={q.id}
+              q={q}
+              index={i}
+              all={questions}
+              onChange={(patch) => update(q.id, patch)}
+              onDelete={() => setQuestions((list) => list.filter((x) => x.id !== q.id))}
+            />
+          ))}
+        </SortableContext>
+      </DndContext>
+
+      {questions.length === 0 && <div className="card center muted">Add your first question 👇</div>}
+
+      <div className="card row gap wrap center-row">
+        <span className="muted">Add question:</span>
+        <button className="btn" onClick={() => setQuestions((l) => [...l, newQuestion('mcq')])}>+ Multiple choice</button>
+        <button className="btn" onClick={() => setQuestions((l) => [...l, newQuestion('text')])}>+ Short text</button>
+        <button className="btn" onClick={() => setQuestions((l) => [...l, newQuestion('rating')])}>+ Rating</button>
+      </div>
+    </>
+  );
+}
