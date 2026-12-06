@@ -3,8 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api';
 import Icon from '../components/Icon.jsx';
+import { invalidateOverview } from '../utils/overview';
 
-const TICK = { fill: '#6f6f76', fontSize: 12 };
+const TICK = { fill: '#6b6d8f', fontSize: 12 };
 
 function Chart({ data }) {
   return (
@@ -17,7 +18,7 @@ function Chart({ data }) {
           cursor={{ fill: '#f4f4f5' }}
           contentStyle={{ borderRadius: 10, border: '1px solid #e5e5e8', boxShadow: 'none', fontSize: 13 }}
         />
-        <Bar dataKey="value" name="Responses" fill="#111111" radius={[6, 6, 0, 0]} maxBarSize={56} />
+        <Bar dataKey="value" name="Responses" fill="#5b3df5" radius={[6, 6, 0, 0]} maxBarSize={56} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -49,6 +50,7 @@ export default function Responses() {
     if (!window.confirm('Delete this response? This cannot be undone.')) return;
     try {
       await api.del(`/surveys/${id}/responses/${rid}`);
+      invalidateOverview();
       await load(); // refresh table + charts
     } catch (e) {
       setError(e.message);
@@ -63,7 +65,7 @@ export default function Responses() {
 
   return (
     <>
-      <Link to="/" className="back">
+      <Link to="/surveys" className="back">
         <Icon name="arrowLeft" size={16} />
         All surveys
       </Link>

@@ -10,6 +10,7 @@ import { api } from '../api';
 import QuestionCard from '../components/QuestionCard.jsx';
 import Icon from '../components/Icon.jsx';
 import { publicLink } from '../utils/logic';
+import { invalidateOverview } from '../utils/overview';
 
 const uid = () => 'q' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
 
@@ -117,6 +118,7 @@ export default function Builder() {
       const sid = id || createdId;
       if (!sid) {
         const s = await api.post('/surveys', payload);
+        invalidateOverview();
         setCreatedId(s.id); // later saves/publish retries update this survey, not create another
         if (goToEdit) nav(`/surveys/${s.id}/edit`, { replace: true });
         return s;
@@ -150,6 +152,7 @@ export default function Builder() {
     if (s) {
       try {
         const p = await api.patch(`/surveys/${s.id}/publish`, { slug: wanted || undefined });
+        invalidateOverview();
         setMeta({ slug: p.slug, isPublished: true });
         setSlugInput(p.slug);
         setMsg({ type: 'ok', text: 'Published' });
@@ -165,6 +168,7 @@ export default function Builder() {
     setBusy(true);
     try {
       await api.patch(`/surveys/${id}/unpublish`);
+      invalidateOverview();
       setMeta((m) => ({ ...m, isPublished: false }));
       setMsg({ type: 'ok', text: 'Unpublished. The link no longer works.' });
     } catch (e) {
@@ -185,7 +189,7 @@ export default function Builder() {
   return (
     <>
       <div className="builder-bar">
-        <Link to="/" className="back">
+        <Link to="/surveys" className="back">
           <Icon name="arrowLeft" size={16} />
           All surveys
         </Link>
