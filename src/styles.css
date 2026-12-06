@@ -714,3 +714,6 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   .tpv-name { width: 100%; }
   .tpv-bar > .btn.primary { align-self: center; } /* "Use this template" / "Done" in the middle */
 }
+
+/* Space between the upload button and its hint text */
+.file-hint { margin-top: .6rem; }

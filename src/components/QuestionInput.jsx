@@ -125,7 +125,7 @@ export default function QuestionInput({ q, value, onChange, slug }) {
             <input type="file" accept={ACCEPT} style={{ display: 'none' }} disabled={busy} onChange={pick} />
           </label>
         )}
-        <p className="muted small-text">Up to {max} file(s), max {MAX_MB} MB each. Images, PDF, Word, Excel or text.</p>
+        <p className="muted small-text file-hint">Up to {max} file(s), max {MAX_MB} MB each. Images, PDF, Word, Excel or text.</p>
         {err && <div className="err-text">{err}</div>}
       </div>
     );
