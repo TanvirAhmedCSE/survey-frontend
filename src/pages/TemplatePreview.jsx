@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import Icon from '../components/Icon.jsx';
 import HeroArt from '../components/HeroArt.jsx';
@@ -22,6 +22,8 @@ const DEMO = {
 export default function TemplatePreview() {
   const { id } = useParams();
   const nav = useNavigate();
+  const [params] = useSearchParams();
+  const fromBuilder = params.get('from') === 'builder';
   const { custom, loaded, save } = useCustomTheme();
   const isCustom = id === 'custom';
   const [pick, setPick] = useState('');
@@ -64,21 +66,41 @@ export default function TemplatePreview() {
     }
   }
 
+  async function done() {
+    // The color change is saved after a 500ms debounce, so save it now before closing the tab
+    if (color !== null && color !== custom?.color) {
+      try { await save({ color }); } catch { /* ignore */ }
+    }
+    window.close();
+    setTimeout(() => nav('/templates'), 300); // fallback if the tab does not close
+  }
+
   return (
     <>
       <div className="tpv-bar">
-        <Link to="/templates" className="back">
-          <Icon name="arrowLeft" size={16} />
-          All templates
-        </Link>
+        {fromBuilder ? (
+          <span />
+        ) : (
+          <Link to="/templates" className="back">
+            <Icon name="arrowLeft" size={16} />
+            All templates
+          </Link>
+        )}
         <span className="tpv-name">
           <strong>{t.name}</strong>
           <small>{isCustom ? 'Changes are saved automatically.' : 'Preview only. Nothing is saved.'}</small>
         </span>
-        <button className="btn primary" onClick={() => nav(`/surveys/new?template=${t.id}`)}>
-          Use this template
-          <Icon name="arrowRight" size={16} />
-        </button>
+        {fromBuilder ? (
+          <button className="btn primary" onClick={done}>
+            Done
+            <Icon name="check" size={16} />
+          </button>
+        ) : (
+          <button className="btn primary" onClick={() => nav(`/surveys/new?template=${t.id}`)}>
+            Use this template
+            <Icon name="arrowRight" size={16} />
+          </button>
+        )}
       </div>
 
       {isCustom && (

@@ -268,10 +268,14 @@ export default function Builder() {
             ))}
           </select>
           {theme === 'custom' && (
-            <a className="btn sm" href="/templates/custom/preview" target="_blank" rel="noreferrer">
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => window.open('/templates/custom/preview?from=builder', '_blank')}
+            >
               <Icon name={custom?.logo ? 'pencil' : 'image'} size={15} />
               {custom?.logo ? 'Customize your template' : 'Set a logo'}
-            </a>
+            </button>
           )}
         </div>
       </div>
