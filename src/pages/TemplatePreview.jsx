@@ -88,7 +88,7 @@ export default function TemplatePreview() {
         )}
         <span className="tpv-name">
           <strong>{t.name}</strong>
-          <small>{isCustom ? 'Changes are saved automatically.' : 'Preview only. Nothing is saved.'}</small>
+          <small>{isCustom ? 'Changes of header color and logo are saved automatically.' : 'Preview only. Nothing is saved.'}</small>
         </span>
         {fromBuilder ? (
           <button className="btn primary" onClick={done}>
