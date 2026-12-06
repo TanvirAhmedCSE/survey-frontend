@@ -149,7 +149,6 @@ export default function Responses() {
                   .map((t, idx) => <li key={idx}><Answer v={t} /></li>)}
               </ul>
             )}
-            )}
           </div>
         ))}
 
