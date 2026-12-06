@@ -30,12 +30,12 @@ export default function TemplatePreview() {
 
   return (
     <>
-      <div className="tp-bar">
+      <div className="tpv-bar">
         <Link to="/templates" className="back">
           <Icon name="arrowLeft" size={16} />
           All templates
         </Link>
-        <span className="tp-name">
+        <span className="tpv-name">
           <strong>{t.name}</strong>
           <small>Preview only. Nothing is saved.</small>
         </span>
