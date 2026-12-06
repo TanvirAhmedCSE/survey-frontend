@@ -93,7 +93,9 @@ const ART = {
 };
 
 // Decorative line art for the top-right corner of a survey header.
-export default function HeroArt({ category }) {
+export default function HeroArt({ category, logo }) {
+  if (category === 'Custom')
+    return logo ? <img className="hero-logo" src={logo} alt="" /> : null;
   return (
     <svg className="hero-art" viewBox="0 0 240 160" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
       <g opacity=".35" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round">

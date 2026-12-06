@@ -693,3 +693,13 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .scale-cfg input,.scale-cfg select{padding:.45rem .6rem;border:1px solid #bcc1bc;border-radius:8px;font:inherit;background:#fff}
 .file-list{display:grid;gap:.4rem;margin-bottom:.6rem}
 .file-item{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem .7rem;border:1px solid #e1e4e0;border-radius:8px;font-size:.9rem}
+
+/* Custom template */
+.survey-hero>img.hero-logo,.tpl-hero>img.hero-logo{position:absolute;top:16px;right:16px;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;z-index:1}
+.tpl-hero>img.hero-logo{width:34px;height:34px;top:10px;right:10px;border-radius:8px;padding:2px}
+.survey-hero.has-logo h1,.survey-hero.has-logo p{padding-right:72px}
+.custom-bar{display:grid;gap:.7rem;padding:.9rem 1.2rem;background:#fff;border-bottom:1px solid #e1e4e0}
+.color-dot{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #bcc1bc;cursor:pointer}
+.color-dot.on{box-shadow:0 0 0 2px #111}
+.custom-bar input[type=color]{width:34px;height:34px;padding:0;border:0;background:none;cursor:pointer}
+.logo-thumb{width:40px;height:40px;object-fit:contain;border:1px solid #e1e4e0;border-radius:8px;background:#fff}

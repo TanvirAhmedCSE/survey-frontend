@@ -2,12 +2,16 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import HeroArt from '../components/HeroArt.jsx';
-import { CATEGORIES, TEMPLATES, heroStyle } from '../utils/templates';
+import { CATEGORIES, TEMPLATES, heroStyle, resolveTemplate } from '../utils/templates';
+import { useCustomTheme } from '../utils/useCustomTheme';
 
 export default function Templates() {
   const nav = useNavigate();
   const [cat, setCat] = useState('All');
-  const list = TEMPLATES.filter((t) => cat === 'All' || t.category === cat);
+  const { custom } = useCustomTheme();
+  const list = TEMPLATES
+    .filter((t) => cat === 'All' || t.category === cat)
+    .map((t) => resolveTemplate(t.id, custom));
 
   return (
     <>
@@ -31,7 +35,7 @@ export default function Templates() {
           <div className="tpl" key={t.id} onClick={() => nav(`/templates/${t.id}/preview`)}>
             <div className="tpl-prev" style={{ background: t.bg }}>
               <div className="tpl-hero" style={heroStyle(t)}>
-                <HeroArt category={t.category} />
+                <HeroArt category={t.category} logo={t.logo} />
                 <b>Survey title</b>
                 <i />
               </div>

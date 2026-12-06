@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api';
 import { computeVisible } from '../utils/logic';
-import { getTemplate, heroStyle, themeVars } from '../utils/templates';
+import { resolveTemplate, heroStyle, themeVars } from '../utils/templates';
 import Icon from '../components/Icon.jsx';
 import HeroArt from '../components/HeroArt.jsx';
 import QuestionInput from '../components/QuestionInput.jsx';
@@ -87,14 +87,14 @@ export default function PublicSurvey() {
   const shown = survey.questions.filter((q) => visible[q.id]);
   const answered = shown.filter((q) => !isEmpty(answers[q.id])).length;
   const pct = shown.length ? Math.round((answered / shown.length) * 100) : 0;
-  const t = getTemplate(survey.theme);
+  const t = resolveTemplate(survey.theme, survey.custom);
 
   return (
     <div className="themed-page themed" style={{ background: t.bg, ...themeVars(t) }}>
       <div className="public">
         <form onSubmit={submit} noValidate>
-          <div className="survey-hero" style={heroStyle(t)}>
-            <HeroArt category={t.category} />
+          <div className={`survey-hero ${t.logo ? 'has-logo' : ''}`} style={heroStyle(t)}>
+            <HeroArt category={t.category} logo={t.logo} />
             <h1>{survey.title}</h1>
             {survey.description && <p>{survey.description}</p>}
           </div>

@@ -1,3 +1,6 @@
+export const DEFAULT_LOGO = 'https://placehold.co/200x200/png?text=Logo'; // Use your image link
+export const CUSTOM_COLOR = '#0b7a55';
+
 const PATTERNS = {
   none: [],
   grid: [
@@ -15,6 +18,7 @@ const PATTERNS = {
 // c1/c2 = header gradient, accent = button/progress, bg = page background
 export const TEMPLATES = [
   { id: 'classic', name: 'Classic Green', category: 'Business', c1: '#0b7a55', c2: '#0b7a55', accent: '#0b7a55', bg: '#f0f1ef', pattern: 'none' },
+  { id: 'custom', name: 'Custom', category: 'Custom', c1: '#0b7a55', c2: '#0b7a55', accent: '#0b7a55', bg: '#f0f1ef', pattern: 'none' },
   { id: 'market', name: 'Market Growth', category: 'Economics', c1: '#065f46', c2: '#059669', accent: '#059669', bg: '#ecf7f1', pattern: 'lines' },
   { id: 'ledger', name: 'Gold Ledger', category: 'Economics', c1: '#1b2a41', c2: '#324a6d', accent: '#b45309', bg: '#faf6ec', pattern: 'dots' },
   { id: 'lab', name: 'Lab Blue', category: 'Science', c1: '#1e3a8a', c2: '#2563eb', accent: '#2563eb', bg: '#eef3fc', pattern: 'dots' },
@@ -31,6 +35,21 @@ export const TEMPLATES = [
 export const CATEGORIES = ['All', ...new Set(TEMPLATES.map((t) => t.category))];
 
 export const getTemplate = (id) => TEMPLATES.find((t) => t.id === id) || TEMPLATES[0];
+
+// Custom template: color + logo come from the owner's saved settings
+export function resolveTemplate(id, custom) {
+  const t = getTemplate(id);
+  if (t.id !== 'custom') return t;
+  const color = custom?.color || CUSTOM_COLOR;
+  return {
+    ...t,
+    c1: color,
+    c2: color,
+    accent: color,
+    bg: `color-mix(in srgb, ${color} 8%, #fff)`,
+    logo: custom?.logo || DEFAULT_LOGO,
+  };
+}
 
 export function heroStyle(t) {
   const layers = [...PATTERNS[t.pattern], [`linear-gradient(135deg, ${t.c1}, ${t.c2})`, 'auto']];

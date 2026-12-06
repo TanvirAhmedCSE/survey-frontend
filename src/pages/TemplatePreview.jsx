@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { api } from '../api';
 import Icon from '../components/Icon.jsx';
-import { TEMPLATES, heroStyle, themeVars } from '../utils/templates';
 import HeroArt from '../components/HeroArt.jsx';
+import { useCustomTheme } from '../utils/useCustomTheme';
+import { CUSTOM_COLOR, TEMPLATES, heroStyle, resolveTemplate, themeVars } from '../utils/templates';
+
+const PRESETS = ['#0b7a55', '#1d4ed8', '#7c3aed', '#be123c', '#c2410c', '#0e7490', '#1f2937', '#15803d'];
 
 const DEMO = {
   Business: { title: 'Customer Feedback', desc: 'Tell us about your experience with our service.', q: 'Did you use our service?', opts: ['Yes', 'No'] },
@@ -18,16 +22,47 @@ const DEMO = {
 export default function TemplatePreview() {
   const { id } = useParams();
   const nav = useNavigate();
-  const t = TEMPLATES.find((x) => x.id === id);
+  const { custom, loaded, save } = useCustomTheme();
+  const isCustom = id === 'custom';
   const [pick, setPick] = useState('');
   const [stars, setStars] = useState(0);
   const [text, setText] = useState('');
+  const [color, setColor] = useState(null); // color being chosen, saved after a short pause
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
 
-  if (!t) return <Navigate to="/templates" replace />;
+  useEffect(() => {
+    if (color === null || color === custom?.color) return;
+    const h = setTimeout(() => save({ color }).catch((e) => setErr(e.message)), 500);
+    return () => clearTimeout(h);
+  }, [color]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (!TEMPLATES.some((x) => x.id === id)) return <Navigate to="/templates" replace />;
+  if (isCustom && !loaded)
+    return <div className="splash"><Icon name="loader" size={28} spin /></div>;
+
+  const current = color ?? custom?.color ?? CUSTOM_COLOR;
+  const t = resolveTemplate(id, isCustom ? { ...custom, color: current } : null);
   const d = DEMO[t.category] || DEMO.Business;
   const answered = [pick, stars, text.trim()].filter(Boolean).length;
   const pct = Math.round((answered / 3) * 100);
+
+  async function onLogo(e) {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (f.size > 5 * 1048576) return setErr('Logo is too large (max 5 MB)');
+    setBusy(true);
+    setErr('');
+    try {
+      const r = await api.upload('/uploads/image', f);
+      await save({ logo: r.url });
+    } catch (ex) {
+      setErr(ex.message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <>
@@ -38,7 +73,7 @@ export default function TemplatePreview() {
         </Link>
         <span className="tpv-name">
           <strong>{t.name}</strong>
-          <small>Preview only. Nothing is saved.</small>
+          <small>{isCustom ? 'Changes are saved automatically.' : 'Preview only. Nothing is saved.'}</small>
         </span>
         <button className="btn primary" onClick={() => nav(`/surveys/new?template=${t.id}`)}>
           Use this template
@@ -46,11 +81,40 @@ export default function TemplatePreview() {
         </button>
       </div>
 
+      {isCustom && (
+        <div className="custom-bar">
+          <div className="row gap wrap">
+            <strong>Header color</strong>
+            {PRESETS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={`color-dot ${current.toLowerCase() === c ? 'on' : ''}`}
+                style={{ background: c }}
+                aria-label={c}
+                onClick={() => setColor(c)}
+              />
+            ))}
+            <input type="color" value={current} onChange={(e) => setColor(e.target.value)} aria-label="Pick any color" />
+          </div>
+          <div className="row gap wrap">
+            <strong>Logo</strong>
+            <img className="logo-thumb" src={t.logo} alt="" />
+            <label className="btn sm">
+              <Icon name={busy ? 'loader' : 'upload'} size={15} spin={busy} />
+              {busy ? 'Uploading' : 'Change logo'}
+              <input type="file" accept="image/*" style={{ display: 'none' }} disabled={busy} onChange={onLogo} />
+            </label>
+          </div>
+          {err && <span className="err-text">{err}</span>}
+        </div>
+      )}
+
       <div className="themed-page themed" style={{ background: t.bg, ...themeVars(t) }}>
         <div className="public">
           <form onSubmit={(e) => e.preventDefault()} noValidate>
-            <div className="survey-hero" style={heroStyle(t)}>
-              <HeroArt category={t.category} />
+            <div className={`survey-hero ${t.logo ? 'has-logo' : ''}`} style={heroStyle(t)}>
+              <HeroArt category={t.category} logo={t.logo} />
               <h1>{d.title}</h1>
               <p>{d.desc}</p>
             </div>

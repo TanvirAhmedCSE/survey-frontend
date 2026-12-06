@@ -11,7 +11,8 @@ import QuestionCard from '../components/QuestionCard.jsx';
 import Icon from '../components/Icon.jsx';
 import { publicLink } from '../utils/logic';
 import { invalidateOverview } from '../utils/overview';
-import { TEMPLATES, CATEGORIES, getTemplate, heroStyle } from '../utils/templates';
+import { TEMPLATES, CATEGORIES, getTemplate, heroStyle, resolveTemplate } from '../utils/templates';
+import { useCustomTheme } from '../utils/useCustomTheme';
 import { CHOICE_TYPES, TYPE_META } from '../utils/questionTypes';
 
 const uid = () => 'q' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
@@ -60,6 +61,7 @@ export default function Builder() {
   const isNew = !id;
   const nav = useNavigate();
   const [params] = useSearchParams();
+  const { custom } = useCustomTheme();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -253,9 +255,9 @@ export default function Builder() {
       </div>
 
       <div className="panel stack">
-        <div className="row gap">
+        <div className="row gap wrap">
           <div className="panel-title">Theme</div>
-          <span className="theme-swatch" style={heroStyle(getTemplate(theme))} />
+          <span className="theme-swatch" style={heroStyle(resolveTemplate(theme, custom))} />
           <select className="select-sm" value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Theme">
             {CATEGORIES.filter((c) => c !== 'All').map((c) => (
               <optgroup key={c} label={c}>
@@ -265,6 +267,12 @@ export default function Builder() {
               </optgroup>
             ))}
           </select>
+          {theme === 'custom' && (
+            <a className="btn sm" href="/templates/custom/preview" target="_blank" rel="noreferrer">
+              <Icon name={custom?.logo ? 'pencil' : 'image'} size={15} />
+              {custom?.logo ? 'Customize your template' : 'Set a logo'}
+            </a>
+          )}
         </div>
       </div>
 
