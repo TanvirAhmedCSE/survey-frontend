@@ -32,6 +32,7 @@ async function request(path, { method = 'GET', body, auth = true, raw = false } 
     const msg = Array.isArray(data?.message) ? data.message.join(', ') : data?.message;
     const err = new Error(msg || 'Request failed');
     err.errors = data?.errors;
+    err.code = data?.code; // e.g. EMAIL_NOT_VERIFIED
     err.status = res.status;
     throw err;
   }

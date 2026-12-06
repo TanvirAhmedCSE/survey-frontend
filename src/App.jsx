@@ -10,12 +10,14 @@ import Responses from './pages/Responses.jsx';
 import PublicSurvey from './pages/PublicSurvey.jsx';
 import Templates from './pages/Templates.jsx';
 import TemplatePreview from './pages/TemplatePreview.jsx';
+import VerifyEmail from './pages/VerifyEmail.jsx';
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/s/:slug" element={<PublicSurvey />} />
       <Route path="/templates/:id/preview" element={<TemplatePreview />} />
 

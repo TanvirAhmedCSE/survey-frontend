@@ -22,16 +22,32 @@ export default function AuthPage({ mode }) {
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
+  // Keep the email so the verify page survives a refresh
+  function goVerify(email) {
+    sessionStorage.setItem('pendingEmail', email);
+    nav('/verify-email', { state: { email } });
+  }
+
   async function submit(e) {
     e.preventDefault();
     setError('');
     setBusy(true);
     try {
-      const body = isReg ? form : { email: form.email, password: form.password };
-      const data = await api.post(isReg ? '/auth/register' : '/auth/login', body, { auth: false });
+      if (isReg) {
+        const data = await api.post('/auth/register', form, { auth: false });
+        goVerify(data?.email || form.email);
+        return;
+      }
+      const data = await api.post('/auth/login', { email: form.email, password: form.password }, { auth: false });
       login(data.token, data.user);
       nav('/');
     } catch (err) {
+      if (err.code === 'EMAIL_NOT_VERIFIED') {
+        // Send a fresh code, then continue on the verify page
+        await api.post('/auth/resend-code', { email: form.email }, { auth: false }).catch(() => {});
+        goVerify(form.email);
+        return;
+      }
       setError(err.message);
     } finally {
       setBusy(false);
