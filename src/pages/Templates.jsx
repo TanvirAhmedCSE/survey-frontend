@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
+import HeroArt from '../components/HeroArt.jsx';
 import { CATEGORIES, TEMPLATES, heroStyle } from '../utils/templates';
 
 export default function Templates() {
