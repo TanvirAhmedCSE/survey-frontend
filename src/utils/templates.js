@@ -20,7 +20,7 @@ export const TEMPLATES = [
   { id: 'classic', name: 'Classic Green', category: 'Business', c1: '#0b7a55', c2: '#0b7a55', accent: '#0b7a55', bg: '#f0f1ef', pattern: 'none' },
   { id: 'custom', name: 'Custom', category: 'Custom', c1: '#0b7a55', c2: '#0b7a55', accent: '#0b7a55', bg: '#f0f1ef', pattern: 'none' },
   { id: 'market', name: 'Market Growth', category: 'Economics', c1: '#065f46', c2: '#059669', accent: '#059669', bg: '#ecf7f1', pattern: 'lines' },
-  { id: 'ledger', name: 'Gold Ledger', category: 'Economics', c1: '#1b2a41', c2: '#324a6d', accent: '#b45309', bg: '#faf6ec', pattern: 'dots' },
+  { id: 'ledger', name: 'Gold Ledger', category: 'Economics', c1: '#1b2a41', c2: '#324a6d', accent: '#1b2a41', bg: '#faf6ec', pattern: 'dots' },
   { id: 'lab', name: 'Lab Blue', category: 'Science', c1: '#1e3a8a', c2: '#2563eb', accent: '#2563eb', bg: '#eef3fc', pattern: 'dots' },
   { id: 'cosmos', name: 'Cosmos', category: 'Science', c1: '#312e81', c2: '#7c3aed', accent: '#6d28d9', bg: '#f1eefb', pattern: 'glow' },
   { id: 'graph', name: 'Graph Paper', category: 'Math', c1: '#0f766e', c2: '#0d9488', accent: '#0f766e', bg: '#eef7f6', pattern: 'grid' },
