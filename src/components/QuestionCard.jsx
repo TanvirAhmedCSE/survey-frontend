@@ -1,14 +1,25 @@
+import { useState } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { api } from '../api';
 import Icon from './Icon.jsx';
+import { CHOICE_TYPES, MAX_MB, TYPE_META } from '../utils/questionTypes';
 
-const TYPE_LABEL = { mcq: 'Multiple choice', text: 'Short text', rating: 'Star rating (1-5)' };
-const TYPE_ICON = { mcq: 'list', text: 'type', rating: 'star' };
+const OPT_ICON = { mcq: 'circle', checkbox: 'checkSquare', dropdown: 'chevronDown' };
+const HINT = {
+  text: 'Respondents will see a one-line box.',
+  paragraph: 'Respondents will see a large text box.',
+  rating: 'Respondents will pick 1 to 5 stars.',
+  date: 'Respondents will pick a date.',
+  time: 'Respondents will pick a time.',
+};
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 function defaultVal(src) {
   if (!src) return '';
-  if (src.type === 'mcq') return src.options?.[0] ?? '';
+  if (CHOICE_TYPES.includes(src.type)) return src.options?.[0] ?? '';
   if (src.type === 'rating') return '1';
+  if (src.type === 'scale') return String(src.scale?.min ?? 1);
   return '';
 }
 
@@ -16,6 +27,7 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: q.id,
   });
+  const [up, setUp] = useState({ busy: false, err: '' });
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -24,17 +36,35 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
     zIndex: isDragging ? 5 : undefined,
   };
 
+  const meta = TYPE_META[q.type] || TYPE_META.text;
   const earlier = all.slice(0, index);
   const cond = q.condition;
   const op = cond && 'notEquals' in cond ? 'notEquals' : 'equals';
   const val = cond ? cond[op] ?? '' : '';
   const src = cond && earlier.find((p) => p.id === cond.questionId);
+  const numbers = src?.type === 'scale' ? range(src.scale?.min ?? 1, src.scale?.max ?? 5) : [1, 2, 3, 4, 5];
+  const sc = q.scale || { min: 1, max: 5 };
 
   const setCond = (questionId, operator, value) =>
     onChange({ condition: { questionId, [operator]: value } });
-
   const setOption = (i, v) =>
     onChange({ options: q.options.map((o, idx) => (idx === i ? v : o)) });
+  const setScale = (patch) => onChange({ scale: { ...sc, ...patch } });
+
+  async function pickImage(e) {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (f.size > MAX_MB * 1048576) return setUp({ busy: false, err: `Max ${MAX_MB} MB` });
+    setUp({ busy: true, err: '' });
+    try {
+      const r = await api.upload('/uploads/image', f);
+      onChange({ image: r.url });
+      setUp({ busy: false, err: '' });
+    } catch (ex) {
+      setUp({ busy: false, err: ex.message });
+    }
+  }
 
   return (
     <div className="panel stack" ref={setNodeRef} style={style}>
@@ -45,8 +75,8 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
           </span>
           <span className="q-num">{index + 1}</span>
           <span className="type-pill">
-            <Icon name={TYPE_ICON[q.type]} size={13} />
-            {TYPE_LABEL[q.type]}
+            <Icon name={meta.icon} size={13} />
+            {meta.title}
           </span>
         </div>
         <button className="btn danger ghost sm icon-only" onClick={onDelete} aria-label="Delete question" title="Delete question">
@@ -60,12 +90,29 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
         value={q.label}
         onChange={(e) => onChange({ label: e.target.value })}
       />
+      <input
+        className="q-desc-input"
+        placeholder="Description (optional)"
+        maxLength={500}
+        value={q.description || ''}
+        onChange={(e) => onChange({ description: e.target.value })}
+      />
 
-      {q.type === 'mcq' && (
+      {q.image && (
+        <div className="q-img-wrap">
+          <img className="q-img" src={q.image} alt="" />
+          <button className="btn sm danger ghost" onClick={() => onChange({ image: undefined })}>
+            <Icon name="trash" size={14} />
+            Remove image
+          </button>
+        </div>
+      )}
+
+      {CHOICE_TYPES.includes(q.type) && (
         <div className="opt-list">
           {q.options.map((o, i) => (
             <div className="opt-row" key={i}>
-              <Icon name="circle" size={18} className="dot" />
+              <Icon name={OPT_ICON[q.type]} size={18} className="dot" />
               <input value={o} onChange={(e) => setOption(i, e.target.value)} />
               <button
                 className="btn ghost sm icon-only"
@@ -90,11 +137,32 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
         </div>
       )}
 
-      {q.type === 'text' && (
-        <div className="q-hint"><Icon name="type" size={16} />Respondents will see a text box.</div>
+      {q.type === 'scale' && (
+        <div className="scale-cfg">
+          <select value={sc.min} onChange={(e) => setScale({ min: Number(e.target.value) })}>
+            {[0, 1].map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+          <span>to</span>
+          <select value={sc.max} onChange={(e) => setScale({ max: Number(e.target.value) })}>
+            {range(2, 10).map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+          <input placeholder="Label for lowest (optional)" maxLength={40} value={sc.minLabel || ''} onChange={(e) => setScale({ minLabel: e.target.value })} />
+          <input placeholder="Label for highest (optional)" maxLength={40} value={sc.maxLabel || ''} onChange={(e) => setScale({ maxLabel: e.target.value })} />
+        </div>
       )}
-      {q.type === 'rating' && (
-        <div className="q-hint"><Icon name="star" size={16} />Respondents will pick 1 to 5 stars.</div>
+
+      {q.type === 'file' && (
+        <div className="scale-cfg">
+          <span>Max files</span>
+          <select value={q.maxFiles || 1} onChange={(e) => onChange({ maxFiles: Number(e.target.value) })}>
+            {range(1, 5).map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+          <span className="muted small-text">Images, PDF, Word, Excel, text. Max {MAX_MB} MB each.</span>
+        </div>
+      )}
+
+      {HINT[q.type] && (
+        <div className="q-hint"><Icon name={meta.icon} size={16} />{HINT[q.type]}</div>
       )}
 
       <div className="q-foot">
@@ -120,7 +188,14 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
           />
           <span>Show only if</span>
         </label>
+
+        <label className="btn sm">
+          <Icon name={up.busy ? 'loader' : 'image'} size={15} spin={up.busy} />
+          {up.busy ? 'Uploading' : q.image ? 'Change image' : 'Add image'}
+          <input type="file" accept="image/*" style={{ display: 'none' }} disabled={up.busy} onChange={pickImage} />
+        </label>
       </div>
+      {up.err && <span className="err-text">{up.err}</span>}
 
       {cond && (
         <div className="cond">
@@ -140,13 +215,13 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
             <option value="equals">is</option>
             <option value="notEquals">is not</option>
           </select>
-          {src?.type === 'mcq' ? (
+          {src && CHOICE_TYPES.includes(src.type) ? (
             <select value={val} onChange={(e) => setCond(cond.questionId, op, e.target.value)}>
               {src.options.map((o, i) => <option key={i} value={o}>{o}</option>)}
             </select>
-          ) : src?.type === 'rating' ? (
+          ) : src?.type === 'rating' || src?.type === 'scale' ? (
             <select value={val} onChange={(e) => setCond(cond.questionId, op, e.target.value)}>
-              {[1, 2, 3, 4, 5].map((n) => <option key={n} value={String(n)}>{n}</option>)}
+              {numbers.map((n) => <option key={n} value={String(n)}>{n}</option>)}
             </select>
           ) : (
             <input

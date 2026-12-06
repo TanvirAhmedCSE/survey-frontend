@@ -1,8 +1,12 @@
 // Same rules as the backend (questions.util.ts) so respondent UI matches server validation.
 function met(c, answers) {
   const a = answers[c.questionId];
-  if (c.equals !== undefined) return String(a) === String(c.equals);
-  if (c.notEquals !== undefined) return a !== undefined && a !== '' && String(a) !== String(c.notEquals);
+  const has = (x) => (Array.isArray(a) ? a.map(String).includes(String(x)) : String(a) === String(x));
+  if (c.equals !== undefined) return has(c.equals);
+  if (c.notEquals !== undefined) {
+    const filled = Array.isArray(a) ? a.length > 0 : a !== undefined && a !== '';
+    return filled && !has(c.notEquals);
+  }
   return true;
 }
 

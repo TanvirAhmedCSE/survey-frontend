@@ -12,14 +12,11 @@ import Icon from '../components/Icon.jsx';
 import { publicLink } from '../utils/logic';
 import { invalidateOverview } from '../utils/overview';
 import { TEMPLATES, CATEGORIES, getTemplate, heroStyle } from '../utils/templates';
+import { CHOICE_TYPES, TYPE_META } from '../utils/questionTypes';
 
 const uid = () => 'q' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
 
-const ADD_TYPES = [
-  { type: 'mcq', icon: 'list', title: 'Multiple choice', hint: 'Pick one answer from a list' },
-  { type: 'text', icon: 'type', title: 'Short text', hint: 'A free text answer' },
-  { type: 'rating', icon: 'star', title: 'Star rating', hint: 'A score from 1 to 5' },
-];
+const ADD_TYPES = Object.entries(TYPE_META).map(([type, m]) => ({ type, ...m }));
 
 function newQuestion(type) {
   return {
@@ -27,7 +24,9 @@ function newQuestion(type) {
     type,
     label: '',
     required: false,
-    ...(type === 'mcq' && { options: ['Option 1', 'Option 2'] }),
+    ...(CHOICE_TYPES.includes(type) && { options: ['Option 1', 'Option 2'] }),
+    ...(type === 'scale' && { scale: { min: 1, max: 5, minLabel: '', maxLabel: '' } }),
+    ...(type === 'file' && { maxFiles: 1 }),
   };
 }
 
@@ -47,7 +46,7 @@ function checkQuestions(title, questions) {
   for (let i = 0; i < questions.length; i++) {
     const q = questions[i];
     if (!q.label.trim()) return `Q${i + 1}: question text is empty`;
-    if (q.type === 'mcq' && q.options.some((o) => !o.trim())) return `Q${i + 1}: option text is empty`;
+    if (CHOICE_TYPES.includes(q.type) && q.options.some((o) => !o.trim())) return `Q${i + 1}: option text is empty`;
     if (q.condition) {
       const c = q.condition;
       if ((c.equals ?? c.notEquals ?? '') === '') return `Q${i + 1}: set the condition value`;

@@ -6,7 +6,8 @@ export const setToken = (t) =>
 
 async function request(path, { method = 'GET', body, auth = true, raw = false } = {}) {
   const headers = {};
-  if (body) headers['Content-Type'] = 'application/json';
+  const isForm = body instanceof FormData;
+  if (body && !isForm) headers['Content-Type'] = 'application/json';
   if (auth && getToken()) headers.Authorization = `Bearer ${getToken()}`;
 
   let res;
@@ -14,7 +15,7 @@ async function request(path, { method = 'GET', body, auth = true, raw = false } 
     res = await fetch(BASE + path, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
     });
   } catch {
     throw new Error('Cannot reach server. (Free server may be waking up, try again in a minute)');
@@ -42,6 +43,11 @@ export const api = {
   post: (p, body, o) => request(p, { method: 'POST', body, ...o }),
   patch: (p, body, o) => request(p, { method: 'PATCH', body, ...o }),
   del: (p) => request(p, { method: 'DELETE' }),
+  upload: (p, file, o) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return request(p, { method: 'POST', body: fd, ...o });
+  },
   async download(path, filename) {
     const res = await request(path, { raw: true });
     const blob = await res.blob();

@@ -5,6 +5,7 @@ import { computeVisible } from '../utils/logic';
 import { getTemplate, heroStyle, themeVars } from '../utils/templates';
 import Icon from '../components/Icon.jsx';
 import HeroArt from '../components/HeroArt.jsx';
+import QuestionInput from '../components/QuestionInput.jsx';
 
 const isEmpty = (v) => v === undefined || String(v).trim() === '';
 
@@ -116,36 +117,9 @@ export default function PublicSurvey() {
                   {q.required && <span className="req-tag">Required</span>}
                 </label>
 
-                {q.type === 'mcq' && (
-                  <div className="choices">
-                    {q.options.map((o) => (
-                      <label className={`choice ${answers[q.id] === o ? 'on' : ''}`} key={o}>
-                        <input type="radio" name={q.id} checked={answers[q.id] === o} onChange={() => set(q.id, o)} />
-                        {o}
-                      </label>
-                    ))}
-                  </div>
-                )}
-
-                {q.type === 'text' && (
-                  <textarea rows={3} maxLength={2000} placeholder="Type your answer" value={answers[q.id] || ''} onChange={(e) => set(q.id, e.target.value)} />
-                )}
-
-                {q.type === 'rating' && (
-                  <div className="stars" role="radiogroup" aria-label={q.label}>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <button
-                        type="button"
-                        key={n}
-                        className={(answers[q.id] || 0) >= n ? 'star on' : 'star'}
-                        onClick={() => set(q.id, n)}
-                        aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`}
-                      >
-                        <Icon name="star" size={34} fill />
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {q.description && <p className="q-desc">{q.description}</p>}
+                {q.image && <img className="q-img" src={q.image} alt="" />}
+                <QuestionInput q={q} value={answers[q.id]} onChange={(v) => set(q.id, v)} slug={slug} />
 
                 {missing.includes(q.id) && (
                   <div className="err-text">This question is required.</div>

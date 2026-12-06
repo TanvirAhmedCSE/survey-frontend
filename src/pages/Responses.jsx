@@ -7,6 +7,19 @@ import { invalidateOverview } from '../utils/overview';
 
 const TICK = { fill: '#656b67', fontSize: 12 };
 
+function Answer({ v }) {
+  if (v === undefined || v === null || v === '') return '-';
+  if (Array.isArray(v))
+    return v.map((x, i) =>
+      typeof x === 'object' ? (
+        <a key={i} href={x.url} target="_blank" rel="noreferrer" style={{ display: 'block' }}>{x.name || 'File'}</a>
+      ) : (
+        <span key={i}>{i > 0 && ', '}{x}</span>
+      )
+    );
+  return v;
+}
+
 function Chart({ data }) {
   return (
     <ResponsiveContainer width="100%" height={230}>
@@ -115,26 +128,27 @@ export default function Responses() {
                 <p>{q.answered} answered</p>
               </div>
             </div>
-            {q.type === 'mcq' && (
+            {q.counts && (
               <Chart data={Object.entries(q.counts).map(([name, value]) => ({ name, value }))} />
             )}
-            {q.type === 'rating' && (
+            {q.distribution && (
               <>
                 <div className="avg">
                   <strong>{q.average}</strong>
-                  <span>average out of 5</span>
+                  <span>average{q.type === 'rating' ? ' out of 5' : ''}</span>
                 </div>
-                <Chart data={Object.entries(q.distribution).map(([name, value]) => ({ name: `${name} star`, value }))} />
+                <Chart data={Object.entries(q.distribution).map(([name, value]) => ({ name: q.type === 'rating' ? `${name} star` : name, value }))} />
               </>
             )}
-            {q.type === 'text' && (
+            {!q.counts && !q.distribution && (
               <ul className="text-answers">
                 {data.responses
                   .map((r) => r.answers[q.id])
                   .filter(Boolean)
                   .slice(0, 8)
-                  .map((t, idx) => <li key={idx}>{t}</li>)}
+                  .map((t, idx) => <li key={idx}><Answer v={t} /></li>)}
               </ul>
+            )}
             )}
           </div>
         ))}
@@ -153,7 +167,7 @@ export default function Responses() {
               {data.responses.map((r) => (
                 <tr key={r.id}>
                   <td className="cell-muted">{new Date(r.submittedAt).toLocaleString()}</td>
-                  {questions.map((q) => <td key={q.id}>{r.answers[q.id] ?? '-'}</td>)}
+                  {questions.map((q) => <td key={q.id}><Answer v={r.answers[q.id]} /></td>)}
                   <td>
                     <button className="btn danger sm" onClick={() => removeResponse(r.id)}>
                       <Icon name="trash" size={14} />
