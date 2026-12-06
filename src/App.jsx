@@ -9,6 +9,7 @@ import Builder from './pages/Builder.jsx';
 import Responses from './pages/Responses.jsx';
 import PublicSurvey from './pages/PublicSurvey.jsx';
 import Templates from './pages/Templates.jsx';
+import TemplatePreview from './pages/TemplatePreview.jsx';
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
       <Route path="/s/:slug" element={<PublicSurvey />} />
+      <Route path="/templates/:id/preview" element={<TemplatePreview />} />
 
       <Route element={<AppLayout />}>
         <Route path="/" element={<Dashboard />} />

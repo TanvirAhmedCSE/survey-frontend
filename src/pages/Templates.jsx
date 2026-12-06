@@ -27,7 +27,7 @@ export default function Templates() {
 
       <div className="tpl-grid">
         {list.map((t) => (
-          <div className="tpl" key={t.id}>
+          <div className="tpl" key={t.id} onClick={() => nav(`/templates/${t.id}/preview`)}>
             <div className="tpl-prev" style={{ background: t.bg }}>
               <div className="tpl-hero" style={heroStyle(t)}>
                 <b>Survey title</b>
@@ -41,7 +41,7 @@ export default function Templates() {
                 <strong>{t.name}</strong>
                 <small>{t.category}</small>
               </div>
-              <button className="btn primary sm" onClick={() => nav(`/surveys/new?template=${t.id}`)}>
+              <button className="btn primary sm" onClick={(e) => { e.stopPropagation(); nav(`/surveys/new?template=${t.id}`); }}>
                 Use<Icon name="arrowRight" size={14} />
               </button>
             </div>
