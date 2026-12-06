@@ -656,9 +656,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .tpl-info small{color:#656b67}
 
 /* Builder theme picker */
-.theme-row{display:flex;flex-wrap:wrap;gap:.5rem}
-.theme-dot{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #bcc1bc;cursor:pointer}
-.theme-dot.on{box-shadow:0 0 0 2px #0b7a55}
+.theme-swatch{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px #bcc1bc;flex:none}
 
 /* Themed public page */
 .themed-page{min-height:100vh;display:flow-root}

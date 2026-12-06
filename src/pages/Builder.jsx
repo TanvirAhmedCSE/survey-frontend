@@ -11,7 +11,7 @@ import QuestionCard from '../components/QuestionCard.jsx';
 import Icon from '../components/Icon.jsx';
 import { publicLink } from '../utils/logic';
 import { invalidateOverview } from '../utils/overview';
-import { TEMPLATES, getTemplate, heroStyle } from '../utils/templates';
+import { TEMPLATES, CATEGORIES, getTemplate, heroStyle } from '../utils/templates';
 
 const uid = () => 'q' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
 
@@ -254,13 +254,18 @@ export default function Builder() {
       </div>
 
       <div className="panel stack">
-        <div className="panel-title">Theme<small>{getTemplate(theme).name}</small></div>
-        <div className="theme-row">
-          {TEMPLATES.map((t) => (
-            <button key={t.id} type="button" title={t.name} aria-label={t.name}
-              className={`theme-dot ${theme === t.id ? 'on' : ''}`}
-              style={heroStyle(t)} onClick={() => setTheme(t.id)} />
-          ))}
+        <div className="row gap">
+          <div className="panel-title">Theme</div>
+          <span className="theme-swatch" style={heroStyle(getTemplate(theme))} />
+          <select className="select-sm" value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Theme">
+            {CATEGORIES.filter((c) => c !== 'All').map((c) => (
+              <optgroup key={c} label={c}>
+                {TEMPLATES.filter((t) => t.category === c).map((t) => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
         </div>
       </div>
 
