@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors,
 } from '@dnd-kit/core';
@@ -11,6 +11,7 @@ import QuestionCard from '../components/QuestionCard.jsx';
 import Icon from '../components/Icon.jsx';
 import { publicLink } from '../utils/logic';
 import { invalidateOverview } from '../utils/overview';
+import { TEMPLATES, getTemplate, heroStyle } from '../utils/templates';
 
 const uid = () => 'q' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
 
@@ -59,6 +60,7 @@ export default function Builder() {
   const { id } = useParams();
   const isNew = !id;
   const nav = useNavigate();
+  const [params] = useSearchParams();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -70,6 +72,7 @@ export default function Builder() {
   const [copied, setCopied] = useState(false);
   const [slugInput, setSlugInput] = useState('');
   const [createdId, setCreatedId] = useState(null); // new survey saved but not yet navigated
+  const [theme, setTheme] = useState(getTemplate(params.get('template')).id);
 
   const setQuestions = (fn) =>
     setQuestionsRaw((prev) => sanitize(typeof fn === 'function' ? fn(prev) : fn));
@@ -85,6 +88,7 @@ export default function Builder() {
       .get(`/surveys/${id}`)
       .then((s) => {
         setTitle(s.title);
+        setTheme(getTemplate(s.theme).id);
         setDescription(s.description || '');
         setQuestionsRaw(s.questions || []);
         setMeta({ slug: s.slug, isPublished: s.isPublished });
@@ -113,7 +117,7 @@ export default function Builder() {
       setMsg({ type: 'error', text: problem });
       return null;
     }
-    const payload = { title, description, questions };
+    const payload = { title, description, questions, theme };
     try {
       const sid = id || createdId;
       if (!sid) {
@@ -247,6 +251,17 @@ export default function Builder() {
         {meta.isPublished && meta.slug && slugInput.trim() && slugInput.trim() !== meta.slug && (
           <span className="err-text">Re-publishing will change the link. The old link will stop working.</span>
         )}
+      </div>
+
+      <div className="panel stack">
+        <div className="panel-title">Theme<small>{getTemplate(theme).name}</small></div>
+        <div className="theme-row">
+          {TEMPLATES.map((t) => (
+            <button key={t.id} type="button" title={t.name} aria-label={t.name}
+              className={`theme-dot ${theme === t.id ? 'on' : ''}`}
+              style={heroStyle(t)} onClick={() => setTheme(t.id)} />
+          ))}
+        </div>
       </div>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>

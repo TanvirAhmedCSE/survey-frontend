@@ -8,6 +8,7 @@ import Blank from './pages/Blank.jsx';
 import Builder from './pages/Builder.jsx';
 import Responses from './pages/Responses.jsx';
 import PublicSurvey from './pages/PublicSurvey.jsx';
+import Templates from './pages/Templates.jsx';
 
 export default function App() {
   return (
@@ -23,7 +24,7 @@ export default function App() {
         <Route path="/surveys/:id/edit" element={<Builder />} />
         <Route path="/surveys/:id/responses" element={<Responses />} />
         <Route path="/analytics" element={<Analytics />} />
-        <Route path="/templates" element={<Blank title="Templates" />} />
+        <Route path="/templates" element={<Templates />} />
         <Route path="/settings" element={<Blank title="Settings" />} />
       </Route>
 

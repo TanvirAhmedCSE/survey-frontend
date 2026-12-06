@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api';
 import { computeVisible } from '../utils/logic';
+import { getTemplate, heroStyle, themeVars } from '../utils/templates';
 import Icon from '../components/Icon.jsx';
 
 const isEmpty = (v) => v === undefined || String(v).trim() === '';
@@ -84,82 +85,85 @@ export default function PublicSurvey() {
   const shown = survey.questions.filter((q) => visible[q.id]);
   const answered = shown.filter((q) => !isEmpty(answers[q.id])).length;
   const pct = shown.length ? Math.round((answered / shown.length) * 100) : 0;
+  const t = getTemplate(survey.theme);
 
   return (
-    <div className="public">
-      <form onSubmit={submit} noValidate>
-        <div className="survey-hero">
-          <h1>{survey.title}</h1>
-          {survey.description && <p>{survey.description}</p>}
-        </div>
-
-        {shown.length > 0 && (
-          <div className="progress-wrap">
-            <div className="progress-text">
-              <span>{answered} of {shown.length} answered</span>
-              <span>{pct}%</span>
-            </div>
-            <div className="progress"><span style={{ width: `${pct}%` }} /></div>
+    <div className="themed-page themed" style={{ background: t.bg, ...themeVars(t) }}>
+      <div className="public">
+        <form onSubmit={submit} noValidate>
+          <div className="survey-hero" style={heroStyle(t)}>
+            <h1>{survey.title}</h1>
+            {survey.description && <p>{survey.description}</p>}
           </div>
-        )}
 
-        {survey.questions.map((q) =>
-          !visible[q.id] ? null : (
-            <div className={`qcard ${missing.includes(q.id) ? 'invalid' : ''}`} key={q.id}>
-              <label className="q-label">
-                {q.label}
-                {q.required && <span className="req-tag">Required</span>}
-              </label>
-
-              {q.type === 'mcq' && (
-                <div className="choices">
-                  {q.options.map((o) => (
-                    <label className={`choice ${answers[q.id] === o ? 'on' : ''}`} key={o}>
-                      <input type="radio" name={q.id} checked={answers[q.id] === o} onChange={() => set(q.id, o)} />
-                      {o}
-                    </label>
-                  ))}
-                </div>
-              )}
-
-              {q.type === 'text' && (
-                <textarea rows={3} maxLength={2000} placeholder="Type your answer" value={answers[q.id] || ''} onChange={(e) => set(q.id, e.target.value)} />
-              )}
-
-              {q.type === 'rating' && (
-                <div className="stars" role="radiogroup" aria-label={q.label}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <button
-                      type="button"
-                      key={n}
-                      className={(answers[q.id] || 0) >= n ? 'star on' : 'star'}
-                      onClick={() => set(q.id, n)}
-                      aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`}
-                    >
-                      <Icon name="star" size={34} fill />
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {missing.includes(q.id) && (
-                <div className="err-text">This question is required.</div>
-              )}
+          {shown.length > 0 && (
+            <div className="progress-wrap">
+              <div className="progress-text">
+                <span>{answered} of {shown.length} answered</span>
+                <span>{pct}%</span>
+              </div>
+              <div className="progress"><span style={{ width: `${pct}%` }} /></div>
             </div>
-          )
-        )}
+          )}
 
-        {serverErrors.length > 0 && (
-          <div className="alert">{serverErrors.map((m, i) => <div key={i}>{m}</div>)}</div>
-        )}
+          {survey.questions.map((q) =>
+            !visible[q.id] ? null : (
+              <div className={`qcard ${missing.includes(q.id) ? 'invalid' : ''}`} key={q.id}>
+                <label className="q-label">
+                  {q.label}
+                  {q.required && <span className="req-tag">Required</span>}
+                </label>
 
-        <div className="submit-row">
-          <button className="btn primary block" disabled={busy}>
-            {busy ? <Icon name="loader" spin /> : null}
-            {busy ? 'Submitting' : 'Submit response'}
-          </button>
-        </div>
-      </form>
+                {q.type === 'mcq' && (
+                  <div className="choices">
+                    {q.options.map((o) => (
+                      <label className={`choice ${answers[q.id] === o ? 'on' : ''}`} key={o}>
+                        <input type="radio" name={q.id} checked={answers[q.id] === o} onChange={() => set(q.id, o)} />
+                        {o}
+                      </label>
+                    ))}
+                  </div>
+                )}
+
+                {q.type === 'text' && (
+                  <textarea rows={3} maxLength={2000} placeholder="Type your answer" value={answers[q.id] || ''} onChange={(e) => set(q.id, e.target.value)} />
+                )}
+
+                {q.type === 'rating' && (
+                  <div className="stars" role="radiogroup" aria-label={q.label}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        type="button"
+                        key={n}
+                        className={(answers[q.id] || 0) >= n ? 'star on' : 'star'}
+                        onClick={() => set(q.id, n)}
+                        aria-label={`${n} ${n === 1 ? 'star' : 'stars'}`}
+                      >
+                        <Icon name="star" size={34} fill />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {missing.includes(q.id) && (
+                  <div className="err-text">This question is required.</div>
+                )}
+              </div>
+            )
+          )}
+
+          {serverErrors.length > 0 && (
+            <div className="alert">{serverErrors.map((m, i) => <div key={i}>{m}</div>)}</div>
+          )}
+
+          <div className="submit-row">
+            <button className="btn primary block" disabled={busy}>
+              {busy ? <Icon name="loader" spin /> : null}
+              {busy ? 'Submitting' : 'Submit response'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
