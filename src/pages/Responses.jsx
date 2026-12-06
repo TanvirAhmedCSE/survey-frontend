@@ -5,20 +5,20 @@ import { api } from '../api';
 import Icon from '../components/Icon.jsx';
 import { invalidateOverview } from '../utils/overview';
 
-const TICK = { fill: '#6b6d8f', fontSize: 12 };
+const TICK = { fill: '#656b67', fontSize: 12 };
 
 function Chart({ data }) {
   return (
     <ResponsiveContainer width="100%" height={230}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-        <CartesianGrid stroke="#e5e5e8" vertical={false} />
+        <CartesianGrid stroke="#e1e4e0" vertical={false} />
         <XAxis dataKey="name" tick={TICK} axisLine={false} tickLine={false} />
         <YAxis allowDecimals={false} tick={TICK} axisLine={false} tickLine={false} />
         <Tooltip
-          cursor={{ fill: '#f4f4f5' }}
-          contentStyle={{ borderRadius: 10, border: '1px solid #e5e5e8', boxShadow: 'none', fontSize: 13 }}
+          cursor={{ fill: '#eceeeb' }}
+          contentStyle={{ borderRadius: 6, border: '1px solid #bcc1bc', boxShadow: 'none', fontSize: 13 }}
         />
-        <Bar dataKey="value" name="Responses" fill="#5b3df5" radius={[6, 6, 0, 0]} maxBarSize={56} />
+        <Bar dataKey="value" name="Responses" fill="#0b7a55" radius={[6, 6, 0, 0]} maxBarSize={56} />
       </BarChart>
     </ResponsiveContainer>
   );

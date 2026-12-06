@@ -66,15 +66,6 @@ export default function AppLayout() {
 
         <div className="side-spacer" />
 
-        <div className="side-promo">
-          <strong>Start a new survey</strong>
-          <p>Build one in a few minutes and share the link.</p>
-          <Link to="/surveys/new" className="btn primary sm block-sm">
-            <Icon name="plus" size={16} />
-            New survey
-          </Link>
-        </div>
-
         <div className="side-user">
           <span className="avatar brand-avatar">{initial}</span>
           <div className="side-user-text">

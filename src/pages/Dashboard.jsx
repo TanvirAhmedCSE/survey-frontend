@@ -5,32 +5,11 @@ import Icon from '../components/Icon.jsx';
 import Kpi from '../components/Kpi.jsx';
 import ResponsesChart from '../components/ResponsesChart.jsx';
 import {
-  collectTimes, dailySeries, fmtDate, periodCounts, sum, surveysGrowth,
+  collectTimes, dailySeries, fmtDate, periodCounts, sum,
   trend, trendLabel, useOverview, weeklySeries,
 } from '../utils/overview';
 
-const TONES = ['purple', 'blue', 'green', 'orange', 'pink'];
 const DAY = 86400000;
-
-function HeroArt() {
-  return (
-    <svg className="hero-art" viewBox="0 0 150 160" aria-hidden="true">
-      <g transform="rotate(8 75 85)">
-        <rect x="32" y="22" width="86" height="116" rx="12" fill="#ffffff" />
-        <rect x="56" y="12" width="38" height="20" rx="8" fill="#cfc4ff" />
-        <circle cx="75" cy="17" r="4" fill="#ffffff" />
-        <g fill="none" stroke="#5b3df5" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m46 55 6 6 10-12" />
-          <path d="m46 80 6 6 10-12" />
-          <path d="m46 105 6 6 10-12" />
-        </g>
-        <g stroke="#cfc4ff" strokeWidth="5" strokeLinecap="round">
-          <path d="M72 55h30M72 80h30M72 105h22" />
-        </g>
-      </g>
-    </svg>
-  );
-}
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -54,9 +33,6 @@ export default function Dashboard() {
       publishedPct: total ? Math.round((published / total) * 100) : 0,
       p30, t30: trend(p30.current, p30.previous),
       p7, t7: trend(p7.current, p7.previous),
-      growth: surveysGrowth(surveys, 30),
-      daily30: dailySeries(times, 30).map((d) => d.value),
-      daily7: dailySeries(times, 7).map((d) => d.value),
       weekly: weeklySeries(times, 6),
       avg: total ? (totalResponses / total).toFixed(1) : '0',
       recent: surveys.slice(0, 5),
@@ -70,18 +46,16 @@ export default function Dashboard() {
   }, [s, range]);
 
   const hero = (
-    <section className="hero">
+    <div className="page-head">
       <div>
-        <h1>Welcome back, {firstName}</h1>
-        <p>Here is what is happening with your surveys.</p>
+        <h1 className="h1">Dashboard</h1>
+        <p className="lead">Welcome back, {firstName}. Here is how your surveys are doing.</p>
       </div>
-      <HeroArt />
-      <Link to="/surveys/new" className="btn light">
+      <Link to="/surveys/new" className="btn primary">
         <Icon name="plus" size={18} />
-        Create new survey
-        <Icon name="arrowRight" size={16} />
+        New survey
       </Link>
-    </section>
+    </div>
   );
 
   if (error && !data)
@@ -116,37 +90,29 @@ export default function Dashboard() {
       {hero}
 
       <section className="kpis">
-        <Kpi
-          tone="purple" icon="clipboard" value={s.total} label="Total surveys" color="#7b57f2"
+        <Kpi value={s.total} label="Total surveys"
           foot={s.created30 > 0 ? { dir: 'up', text: `+${s.created30} in the last 30 days` } : { dir: 'flat', text: 'No new surveys in 30 days' }}
-          spark={s.growth}
         />
-        <Kpi
-          tone="green" icon="users" value={s.totalResponses} label="Total responses" color="#22b573"
+        <Kpi value={s.totalResponses} label="Total responses"
           foot={{ dir: s.t30.dir, text: `${t30Text} vs previous 30 days` }}
-          spark={s.daily30}
         />
-        <Kpi
-          tone="orange" icon="send" value={s.published} label="Published surveys" color="#f58a2d"
+        <Kpi value={s.published} label="Published surveys"
           foot={{ dir: 'flat', text: `${s.publishedPct}% of all surveys` }}
           meter={s.publishedPct}
         />
-        <Kpi
-          tone="blue" icon="calendar" value={s.p7.current} label="Responses, last 7 days" color="#3b7bf2"
+        <Kpi value={s.p7.current} label="Responses, last 7 days"
           foot={{ dir: s.t7.dir, text: `${trendLabel(s.t7, s.p7.current)} vs previous 7 days` }}
-          spark={s.daily7}
         />
       </section>
 
       <section className="dash-grid">
         <div className="card2 recent">
           <div className="card2-head">
-            <h2 className="card2-title"><Icon name="list" size={20} />Recent surveys</h2>
+            <h2 className="card2-title">Recent surveys</h2>
             <Link to="/surveys" className="link-more">View all<Icon name="arrowRight" size={15} /></Link>
           </div>
           {s.recent.map((x, i) => (
             <div className="rrow" key={x.id}>
-              <span className={`rr-icon tone-${TONES[i % TONES.length]}`}><Icon name="clipboard" size={20} /></span>
               <div className="grow">
                 <Link to={`/surveys/${x.id}/edit`} className="rr-title">{x.title}</Link>
                 <div className="rr-meta">
@@ -162,7 +128,7 @@ export default function Dashboard() {
 
         <div className="card2 overview">
           <div className="card2-head">
-            <h2 className="card2-title"><Icon name="chart" size={20} />Analytics overview</h2>
+            <h2 className="card2-title">Analytics overview</h2>
             <select className="select-sm" value={range} onChange={(e) => setRange(Number(e.target.value))} aria-label="Time range">
               <option value={7}>Last 7 days</option>
               <option value={30}>Last 30 days</option>
@@ -188,7 +154,7 @@ export default function Dashboard() {
         <div className="pair">
           <div className="card2">
             <div className="card2-head">
-              <h2 className="card2-title gold"><Icon name="trophy" size={20} />Top performing surveys</h2>
+              <h2 className="card2-title gold">Top performing surveys</h2>
               <Link to="/analytics" className="link-more">View all<Icon name="arrowRight" size={15} /></Link>
             </div>
             <div className="tp">
@@ -213,7 +179,7 @@ export default function Dashboard() {
 
           <div className="card2 insights">
             <div className="card2-head plain">
-              <h2 className="card2-title"><Icon name="lightbulb" size={20} />Quick insights</h2>
+              <h2 className="card2-title">Quick insights</h2>
             </div>
             <div className="ins-body">
               <div>

@@ -9,7 +9,7 @@ import {
   useOverview, weekdaySeries,
 } from '../utils/overview';
 
-const TICK = { fill: '#6b6d8f', fontSize: 12 };
+const TICK = { fill: '#656b67', fontSize: 12 };
 
 export default function Analytics() {
   const { loading, error, data, reload } = useOverview();
@@ -92,21 +92,20 @@ export default function Analytics() {
       {head}
 
       <section className="kpis">
-        <Kpi tone="purple" icon="users" value={a.counts.current} label={`Responses, last ${range} days`} color="#7b57f2"
-          foot={{ dir: a.t.dir, text: `${trendLabel(a.t, a.counts.current)} vs previous ${range} days` }}
-          spark={a.series.map((d) => d.value)} />
-        <Kpi tone="green" icon="clipboard" value={`${a.activeCount} of ${data.surveys.length}`} label="Surveys with responses" color="#22b573"
+        <Kpi value={a.counts.current} label={`Responses, last ${range} days`}
+          foot={{ dir: a.t.dir, text: `${trendLabel(a.t, a.counts.current)} vs previous ${range} days` }} />
+        <Kpi value={`${a.activeCount} of ${data.surveys.length}`} label="Surveys with responses"
           foot={{ dir: 'flat', text: `In the last ${range} days` }}
           meter={Math.round((a.activeCount / data.surveys.length) * 100)} />
-        <Kpi tone="orange" icon="trendUp" value={perDay} label="Average per day" color="#f58a2d"
+        <Kpi value={perDay} label="Average per day"
           foot={{ dir: 'flat', text: `Across ${range} days` }} />
-        <Kpi tone="blue" icon="calendar" value={a.best.value} label="Best day" color="#3b7bf2"
+        <Kpi value={a.best.value} label="Best day"
           foot={{ dir: 'flat', text: a.best.value > 0 ? a.best.label : 'No responses in this period' }} />
       </section>
 
       <section className="card2 spaced">
         <div className="card2-head">
-          <h2 className="card2-title"><Icon name="chart" size={20} />Responses over time</h2>
+          <h2 className="card2-title">Responses over time</h2>
           <span className="muted small-text">{surveyId ? 'Selected survey' : 'All surveys'}</span>
         </div>
         <div className="overview-body">
@@ -118,7 +117,7 @@ export default function Analytics() {
       <section className="two-col">
         <div className="card2">
           <div className="card2-head plain">
-            <h2 className="card2-title"><Icon name="trophy" size={20} />Responses by survey</h2>
+            <h2 className="card2-title">Responses by survey</h2>
             <span className="muted small-text">Last {range} days</span>
           </div>
           <div className="bars-list">
@@ -135,17 +134,17 @@ export default function Analytics() {
 
         <div className="card2">
           <div className="card2-head plain">
-            <h2 className="card2-title"><Icon name="calendar" size={20} />Activity by weekday</h2>
+            <h2 className="card2-title">Activity by weekday</h2>
             <span className="muted small-text">Last {range} days</span>
           </div>
           <div className="overview-body">
             <ResponsiveContainer width="100%" height={230}>
               <BarChart data={a.weekday} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid stroke="#e6e7f2" vertical={false} />
+                <CartesianGrid stroke="#e1e4e0" vertical={false} />
                 <XAxis dataKey="name" tick={TICK} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={TICK} axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: '#f3f4fa' }} contentStyle={{ borderRadius: 10, border: '1px solid #e6e7f2', boxShadow: 'none', fontSize: 13 }} />
-                <Bar dataKey="value" name="Responses" fill="#5b3df5" radius={[6, 6, 0, 0]} maxBarSize={40} />
+                <Tooltip cursor={{ fill: '#eceeeb' }} contentStyle={{ borderRadius: 10, border: '1px solid #e1e4e0', boxShadow: 'none', fontSize: 13 }} />
+                <Bar dataKey="value" name="Responses" fill="#0b7a55" radius={[6, 6, 0, 0]} maxBarSize={40} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -154,7 +153,7 @@ export default function Analytics() {
 
       <section className="card2 table2 spaced">
         <div className="card2-head">
-          <h2 className="card2-title"><Icon name="list" size={20} />All surveys</h2>
+          <h2 className="card2-title">All surveys</h2>
         </div>
         <div className="trow thead cols-an">
           <span>Survey</span><span>Status</span><span>Total</span><span>Last {range} days</span><span>Last response</span><span className="right">Details</span>

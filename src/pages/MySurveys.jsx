@@ -5,8 +5,6 @@ import { publicLink } from '../utils/logic';
 import { fmtDate, invalidateOverview } from '../utils/overview';
 import Icon from '../components/Icon.jsx';
 
-const TONES = ['purple', 'blue', 'green', 'orange', 'pink'];
-
 const SORTS = {
   updated: { label: 'Recently updated', fn: () => 0 }, // API already returns newest update first
   created: { label: 'Newest first', fn: (a, b) => new Date(b.createdAt) - new Date(a.createdAt) },
@@ -145,10 +143,9 @@ export default function MySurveys() {
               </div>
             )}
 
-            {rows.map((s, i) => (
+            {rows.map((s) => (
               <div className="trow" key={s.id}>
                 <div className="t-survey">
-                  <span className={`rr-icon tone-${TONES[i % TONES.length]}`}><Icon name="clipboard" size={20} /></span>
                   <div className="grow">
                     <Link to={`/surveys/${s.id}/edit`} className="t-title">{s.title}</Link>
                     <div className="t-sub">Created {fmtDate(s.createdAt)}</div>
