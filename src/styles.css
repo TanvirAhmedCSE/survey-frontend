@@ -712,4 +712,5 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   .tpv-bar { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: .6rem; }
   .tpv-bar > span:empty { display: none; } /* empty placeholder used when opened from the builder */
   .tpv-name { width: 100%; }
+  .tpv-bar > .btn.primary { align-self: flex-end; } /* "Use this template" / "Done" on the right */
 }
