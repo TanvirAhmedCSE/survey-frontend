@@ -4,6 +4,7 @@ import { api } from '../api';
 import { computeVisible } from '../utils/logic';
 import { getTemplate, heroStyle, themeVars } from '../utils/templates';
 import Icon from '../components/Icon.jsx';
+import HeroArt from '../components/HeroArt.jsx';
 
 const isEmpty = (v) => v === undefined || String(v).trim() === '';
 
@@ -92,6 +93,7 @@ export default function PublicSurvey() {
       <div className="public">
         <form onSubmit={submit} noValidate>
           <div className="survey-hero" style={heroStyle(t)}>
+            <HeroArt category={t.category} />
             <h1>{survey.title}</h1>
             {survey.description && <p>{survey.description}</p>}
           </div>

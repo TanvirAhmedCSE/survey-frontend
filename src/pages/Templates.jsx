@@ -30,6 +30,7 @@ export default function Templates() {
           <div className="tpl" key={t.id} onClick={() => nav(`/templates/${t.id}/preview`)}>
             <div className="tpl-prev" style={{ background: t.bg }}>
               <div className="tpl-hero" style={heroStyle(t)}>
+                <HeroArt category={t.category} />
                 <b>Survey title</b>
                 <i />
               </div>

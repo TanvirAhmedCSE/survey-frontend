@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { TEMPLATES, heroStyle, themeVars } from '../utils/templates';
+import HeroArt from '../components/HeroArt.jsx';
 
 const DEMO = {
   Business: { title: 'Customer Feedback', desc: 'Tell us about your experience with our service.', q: 'Did you use our service?', opts: ['Yes', 'No'] },
@@ -49,6 +50,7 @@ export default function TemplatePreview() {
         <div className="public">
           <form onSubmit={(e) => e.preventDefault()} noValidate>
             <div className="survey-hero" style={heroStyle(t)}>
+              <HeroArt category={t.category} />
               <h1>{d.title}</h1>
               <p>{d.desc}</p>
             </div>
