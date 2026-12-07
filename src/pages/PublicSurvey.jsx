@@ -144,8 +144,8 @@ export default function PublicSurvey() {
             <div className={`alert ${dl.state === 'late' ? '' : 'is-info'}`}>
               {dl.state === 'late' ? (
                 <>
-                  The deadline has passed. If you submit now, your response will be{' '}
-                  <strong>{dl.lateMinutes} minute{dl.lateMinutes > 1 ? 's' : ''} late</strong>.
+                  The deadline has passed. If you submit now, your response will be counted as{' '}
+                  <strong>late submission</strong>.
                   {' '}This form closes in <strong>{fmtCountdown(dl.msLeft)}</strong>.
                 </>
               ) : (
