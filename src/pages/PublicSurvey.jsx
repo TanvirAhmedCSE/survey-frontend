@@ -19,7 +19,8 @@ export default function PublicSurvey() {
   const [missing, setMissing] = useState([]);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const [lateSec, setLateSec] = useState(0); // server time minus device time
+  const [lateSec, setLateSec] = useState(0);
+  const [offset, setOffset] = useState(0); // server time minus device time
   const [now, setNow] = useState(Date.now());
   const [closedByServer, setClosedByServer] = useState(false);
 
