@@ -20,6 +20,7 @@ export default function App() {
       <Route path="/register" element={<AuthPage mode="register" />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/s/:slug" element={<PublicSurvey />} />
       <Route path="/q/:slug" element={<PublicSurvey />} />
       <Route path="/templates/:id/preview" element={<TemplatePreview />} />
 
