@@ -51,7 +51,7 @@ export default function AppLayout() {
     <div className="app">
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <Link to="/" className="brand side-brand">
-          <span className="brand-mark"><Icon name="check" size={18} /></span>
+          <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
           Survey Builder
         </Link>
 

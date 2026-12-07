@@ -93,7 +93,7 @@ export default function TemplatePreview() {
         {fromBuilder ? (
           <button className="btn primary" onClick={done}>
             Done
-            <Icon name="check" size={16} />
+            <Icon name="clipboard" size={16} />
           </button>
         ) : (
           <button className="btn primary" onClick={() => nav(`/surveys/new?template=${t.id}`)}>

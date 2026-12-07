@@ -77,7 +77,7 @@ export default function PublicSurvey() {
     return (
       <div className="public">
         <div className="panel done">
-          <span className="done-mark"><Icon name="check" size={30} /></span>
+          <span className="done-mark"><Icon name="clipboard" size={30} /></span>
           <h2 className="h2">Thank you</h2>
           <p className="muted">Your response has been recorded. You can close this page.</p>
         </div>

@@ -66,7 +66,7 @@ export default function AuthPage({ mode }) {
           <ul className="auth-points">
             {POINTS.map((p) => (
               <li key={p}>
-                <span className="tick"><Icon name="check" size={14} /></span>
+                <span className="tick"><Icon name="clipboard" size={14} /></span>
                 {p}
               </li>
             ))}
