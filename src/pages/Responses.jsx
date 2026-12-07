@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { api } from '../api';
 import Icon from '../components/Icon.jsx';
 import { invalidateOverview } from '../utils/overview';
+import { fmtDateTime, fmtLate } from '../utils/deadline';
 
 const TICK = { fill: '#656b67', fontSize: 12 };
 
@@ -164,28 +165,35 @@ export default function Responses() {
             <thead>
               <tr>
                 <th>Submitted</th>
+                <th>Deadline</th>
+                <th>Extra Minute(s)</th>
                 {questions.map((q) => <th key={q.id}>{q.label}</th>)}
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {data.responses.map((r) => (
-                <tr key={r.id}>
-                  <td className="cell-muted">
-                    {new Date(r.submittedAt).toLocaleString()}
-                    {r.lateMinutes > 0 && (
-                      <span className="status" style={{ marginLeft: '.5rem' }}>Late {r.lateMinutes} min</span>
-                    )}
-                  </td>
-                  {questions.map((q) => <td key={q.id}><Answer v={r.answers[q.id]} /></td>)}
-                  <td>
-                    <button className="btn danger sm" onClick={() => removeResponse(r.id)}>
-                      <Icon name="trash" size={14} />
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {data.responses.map((r) => {
+                const lateSec = r.lateSeconds ?? (r.lateMinutes ? r.lateMinutes * 60 : 0);
+                return (
+                  <tr key={r.id}>
+                    <td className="cell-muted">
+                      {new Date(r.submittedAt).toLocaleString()}
+                      {lateSec > 0 && (
+                        <span className="status" style={{ marginLeft: '.5rem' }}>Late {fmtLate(lateSec)}</span>
+                      )}
+                    </td>
+                    <td className="cell-muted">{r.deadlineAt ? fmtDateTime(r.deadlineAt) : '-'}</td>
+                    <td className="cell-muted">{r.graceMinutes > 0 ? `${r.graceMinutes} min` : '-'}</td>
+                    {questions.map((q) => <td key={q.id}><Answer v={r.answers[q.id]} /></td>)}
+                    <td>
+                      <button className="btn danger sm" onClick={() => removeResponse(r.id)}>
+                        <Icon name="trash" size={14} />
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

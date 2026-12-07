@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api';
 import { computeVisible } from '../utils/logic';
-import { deadlineState, fmtCountdown, fmtDateTime } from '../utils/deadline';
+import { deadlineState, fmtCountdown, fmtDateTime, fmtLate } from '../utils/deadline';
 import { resolveTemplate, heroStyle, themeVars } from '../utils/templates';
 import Icon from '../components/Icon.jsx';
 import HeroArt from '../components/HeroArt.jsx';
@@ -19,7 +19,7 @@ export default function PublicSurvey() {
   const [missing, setMissing] = useState([]);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const [offset, setOffset] = useState(0); // server time minus device time
+  const [lateSec, setLateSec] = useState(0); // server time minus device time
   const [now, setNow] = useState(Date.now());
   const [closedByServer, setClosedByServer] = useState(false);
 
@@ -66,7 +66,8 @@ export default function PublicSurvey() {
 
     setBusy(true);
     try {
-      await api.post(`/public/surveys/${slug}/submit`, { answers: payload }, { auth: false });
+      const r = await api.post(`/public/surveys/${slug}/submit`, { answers: payload }, { auth: false });
+      setLateSec(r?.lateSeconds || 0);
       setDone(true);
     } catch (err) {
       if (err.code === 'SURVEY_CLOSED') {
@@ -97,7 +98,11 @@ export default function PublicSurvey() {
         <div className="panel done">
           <span className="done-mark"><Icon name="check" size={30} /></span>
           <h2 className="h2">Thank you</h2>
-          <p className="muted">Your response has been recorded. You can close this page.</p>
+          <p className="muted">
+            Your response has been recorded
+            {lateSec > 0 && <strong> ({fmtLate(lateSec)} late)</strong>}
+            . You can close this page.
+          </p>
         </div>
       </div>
     );

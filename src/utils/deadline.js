@@ -30,3 +30,13 @@ export function fmtCountdown(ms) {
   if (h > 0) return `${h}h ${p(m)}m ${p(s)}s`;
   return `${p(m)}:${p(s)}`;
 }
+
+// 85 -> "1 min 25 sec", 45 -> "45 sec", 120 -> "2 min"
+export function fmtLate(totalSec) {
+  const s = Math.max(0, Math.round(totalSec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  if (m > 0 && r > 0) return `${m} min ${r} sec`;
+  if (m > 0) return `${m} min`;
+  return `${r} sec`;
+}
