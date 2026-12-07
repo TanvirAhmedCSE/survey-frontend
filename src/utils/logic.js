@@ -19,4 +19,5 @@ export function computeVisible(questions, answers) {
   return vis;
 }
 
-export const publicLink = (slug) => `${window.location.origin}/s/${slug}`;
+export const publicLink = (slug, isQuestion = false) => 
+  `${window.location.origin}/${isQuestion ? 'q' : 's'}/${slug}`;

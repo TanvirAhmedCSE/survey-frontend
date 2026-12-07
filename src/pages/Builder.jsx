@@ -207,7 +207,7 @@ export default function Builder() {
   }
 
   async function copy() {
-    await navigator.clipboard.writeText(publicLink(meta.slug));
+    await navigator.clipboard.writeText(publicLink(meta.slug, isQuestion));
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   }
@@ -242,9 +242,9 @@ export default function Builder() {
 
       {meta.isPublished && meta.slug && (
         <div className="panel linkbox">
-          <code>{publicLink(meta.slug)}</code>
+          <code>{publicLink(meta.slug, isQuestion)}</code>
           <div className="row gap">
-            <a className="btn sm" href={publicLink(meta.slug)} target="_blank" rel="noreferrer">
+            <a className="btn sm" href={publicLink(meta.slug, isQuestion)} target="_blank" rel="noreferrer">
               <Icon name="external" size={15} />
               Open
             </a>
@@ -266,7 +266,7 @@ export default function Builder() {
           Public link name<small>Optional. Use a-z, 0-9 and hyphens.</small>
         </div>
         <div className="slug-row">
-          <span className="slug-prefix">{window.location.origin}/s/</span>
+          <span className="slug-prefix">{window.location.origin}/{isQuestion ? 'q' : 's'}/</span>
           <input
             placeholder="customer-feedback"
             value={slugInput}

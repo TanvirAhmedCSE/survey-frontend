@@ -63,7 +63,7 @@ export default function MySurveys() {
   }
 
   async function copy(s) {
-    await navigator.clipboard.writeText(publicLink(s.slug));
+    await navigator.clipboard.writeText(publicLink(s.slug, s.isQuestion));
     setCopied(s.id);
     setTimeout(() => setCopied(''), 1500);
   }
