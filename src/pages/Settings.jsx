@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
@@ -103,7 +104,7 @@ export default function Settings() {
             {wBusy ? <Icon name="loader" size={16} spin /> : null}
             Change password
           </button>
-          <a className="linkbtn" href="/forgot-password">Forgot your current password?</a>
+          <Link className="linkbtn" to="/forgot-password">Forgot your current password?</Link>
         </div>
       </form>
     </>

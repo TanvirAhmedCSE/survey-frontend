@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
@@ -9,7 +9,7 @@ const COOLDOWN = 60; // seconds before the code can be resent
 export default function ForgotPassword() {
   const { user } = useAuth();
   const [step, setStep] = useState('email'); // email -> reset -> done
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(user?.email || '');
   const [code, setCode] = useState('');
   const [pw, setPw] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -23,8 +23,6 @@ export default function ForgotPassword() {
     const h = setTimeout(() => setWait((w) => w - 1), 1000);
     return () => clearTimeout(h);
   }, [wait]);
-
-  if (user && step !== 'done') return <Navigate to="/settings" replace />;
 
   async function sendCode(e) {
     e?.preventDefault();
@@ -79,9 +77,9 @@ export default function ForgotPassword() {
           <div className="auth-form">
             <div>
               <h1 className="h1">Password updated</h1>
-              <p className="lead">You can now log in with your new password.</p>
+              <p className="lead">{user ? 'Your password has been changed.' : 'You can now log in with your new password.'}</p>
             </div>
-            <Link to="/login" className="btn primary block">Go to log in</Link>
+            <Link to={user ? '/settings' : '/login'} className="btn primary block">{user ? 'Back to settings' : 'Go to log in'}</Link>
           </div>
         ) : (
           <form className="auth-form" onSubmit={step === 'email' ? sendCode : reset}>
@@ -100,7 +98,7 @@ export default function ForgotPassword() {
               <>
                 <label className="field">
                   Email
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoFocus />
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoFocus={!user} readOnly={!!user} />
                 </label>
                 <button className="btn primary block" disabled={busy}>
                   {busy ? <Icon name="loader" spin /> : null}
@@ -143,7 +141,9 @@ export default function ForgotPassword() {
                 </p>
               </>
             )}
-            <p className="switch"><Link to="/login">Back to log in</Link></p>
+            <p className="switch">
+              {user ? <Link to="/settings">Back to settings</Link> : <Link to="/login">Back to log in</Link>}
+            </p>
           </form>
         )}
       </main>
