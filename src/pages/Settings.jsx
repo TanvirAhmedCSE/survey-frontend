@@ -72,10 +72,6 @@ export default function Settings() {
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={80} autoComplete="name" />
         </label>
-        <label className="field">
-          Email
-          <input value={user.email} disabled />
-        </label>
         <div>
           <button className="btn primary" disabled={pBusy || !nameChanged}>
             {pBusy ? <Icon name="loader" size={16} spin /> : null}
