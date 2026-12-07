@@ -1,8 +1,8 @@
 // Data layer for Dashboard and Analytics. Uses only the existing API:
-//   GET /surveys                  -> list with _count.responses
-//   GET /surveys/:id/responses    -> response timestamps (for trends)
-// Results are cached briefly so moving between pages does not hit the rate limit.
-import { useCallback, useEffect, useState } from 'react';
+//   GET /surveys?type=survey|question -> list with _count.responses
+//   GET /surveys/:id/responses        -> response timestamps (for trends)
+// Results are cached briefly (per type) so moving between pages does not hit the rate limit.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 
 const MAX_SURVEYS = 20; // most recent surveys that have responses
@@ -10,15 +10,17 @@ const BATCH = 5;
 const TTL = 30000;
 const DAY = 86400000;
 
-let cache = null; // { at, data }
-let inflight = null;
+const cache = {}; // type -> { at, data }
+const inflight = {}; // type -> promise
+
+const isFresh = (t) => !!cache[t] && Date.now() - cache[t].at < TTL;
 
 export function invalidateOverview() {
-  cache = null;
+  Object.keys(cache).forEach((k) => delete cache[k]);
 }
 
-async function fetchOverview() {
-  const surveys = await api.get('/surveys');
+async function fetchOverview(type) {
+  const surveys = await api.get(`/surveys?type=${type}`);
   const withResponses = surveys.filter((s) => s._count.responses > 0);
   const targets = withResponses.slice(0, MAX_SURVEYS);
   const times = {}; // surveyId -> [ms, ms, ...]
@@ -34,30 +36,37 @@ async function fetchOverview() {
   return { surveys, times, capped: withResponses.length > MAX_SURVEYS };
 }
 
-export function useOverview() {
+export function useOverview(type = 'survey') {
+  const cur = useRef(type);
+  cur.current = type;
+
   const [state, setState] = useState(() => ({
-    loading: !(cache && Date.now() - cache.at < TTL),
+    loading: !isFresh(type),
     error: '',
-    data: cache ? cache.data : null,
+    data: cache[type]?.data ?? null,
   }));
 
-  const load = useCallback(async (force = false) => {
-    if (!force && cache && Date.now() - cache.at < TTL) {
-      setState({ loading: false, error: '', data: cache.data });
-      return;
-    }
-    setState((s) => ({ ...s, loading: true, error: '' }));
-    try {
-      inflight = inflight || fetchOverview();
-      const data = await inflight;
-      cache = { at: Date.now(), data };
-      setState({ loading: false, error: '', data });
-    } catch (e) {
-      setState((s) => ({ ...s, loading: false, error: e.message }));
-    } finally {
-      inflight = null;
-    }
-  }, []);
+  const load = useCallback(
+    async (force = false) => {
+      if (!force && isFresh(type)) {
+        setState({ loading: false, error: '', data: cache[type].data });
+        return;
+      }
+      // type change: drop the other type's data so it never flashes
+      setState((s) => ({ loading: true, error: '', data: force ? s.data : null }));
+      try {
+        inflight[type] = inflight[type] || fetchOverview(type);
+        const data = await inflight[type];
+        cache[type] = { at: Date.now(), data };
+        if (cur.current === type) setState({ loading: false, error: '', data });
+      } catch (e) {
+        if (cur.current === type) setState((s) => ({ ...s, loading: false, error: e.message }));
+      } finally {
+        inflight[type] = null;
+      }
+    },
+    [type]
+  );
 
   useEffect(() => {
     load();

@@ -7,6 +7,7 @@ import { resolveTemplate, heroStyle, themeVars } from '../utils/templates';
 import Icon from '../components/Icon.jsx';
 import HeroArt from '../components/HeroArt.jsx';
 import QuestionInput from '../components/QuestionInput.jsx';
+import { word } from '../mode.jsx';
 
 const isEmpty = (v) => v === undefined || String(v).trim() === '';
 
@@ -18,6 +19,7 @@ export default function PublicSurvey() {
   const [serverErrors, setServerErrors] = useState([]);
   const [missing, setMissing] = useState([]);
   const [busy, setBusy] = useState(false);
+  const tr = (s) => word(survey.isQuestion, s);
   const [done, setDone] = useState(false);
   const [lateSec, setLateSec] = useState(0);
   const [offset, setOffset] = useState(0); // server time minus device time
@@ -86,7 +88,7 @@ export default function PublicSurvey() {
       <div className="public">
         <div className="empty bordered">
           <span className="empty-icon"><Icon name="alert" size={26} /></span>
-          <h3>Survey unavailable</h3>
+          <h3>{tr('Survey unavailable')}</h3>
           <p>{error}</p>
         </div>
       </div>
@@ -115,7 +117,7 @@ export default function PublicSurvey() {
       <div className="public">
         <div className="empty bordered">
           <span className="empty-icon"><Icon name="clock" size={26} /></span>
-          <h3>This survey is closed</h3>
+          <h3>{tr('This survey is closed')}</h3>
           <p>
             {survey.deadline
               ? `The deadline was ${fmtDateTime(survey.deadline)}${survey.graceMinutes ? ` (+${survey.graceMinutes} min extra time)` : ''}. Responses are no longer accepted.`

@@ -5,6 +5,7 @@ import { api } from '../api';
 import Icon from '../components/Icon.jsx';
 import { invalidateOverview } from '../utils/overview';
 import { fmtDateTime, fmtLate } from '../utils/deadline';
+import { useMode } from '../mode.jsx';
 
 const TICK = { fill: '#656b67', fontSize: 12 };
 
@@ -40,20 +41,20 @@ function Chart({ data }) {
 
 export default function Responses() {
   const { id } = useParams();
+  const { setMode, tr } = useMode();
   const [data, setData] = useState(null);
   const [stats, setStats] = useState(null);
   const [tab, setTab] = useState('summary');
   const [error, setError] = useState('');
 
   const load = useCallback(
-    () =>
-      Promise.all([api.get(`/surveys/${id}/responses`), api.get(`/surveys/${id}/analytics`)])
-        .then(([r, a]) => {
-          setData(r);
-          setStats(a);
-        })
-        .catch((e) => setError(e.message)),
-    [id]
+    () => Promise.all([api.get(`/surveys/${id}/responses`), api.get(`/surveys/${id}/analytics`)])
+      .then(([r, a]) => {
+        setMode(r.survey.isQuestion ? 'question' : 'survey'); 
+        setData(r);
+        setStats(a);
+      }).catch((e) => setError(e.message)),
+    [id, setMode]
   );
 
   useEffect(() => {
@@ -81,7 +82,7 @@ export default function Responses() {
     <>
       <Link to="/surveys" className="back">
         <Icon name="arrowLeft" size={16} />
-        All surveys
+        {tr('All surveys')}
       </Link>
 
       <div className="page-head">
@@ -114,7 +115,7 @@ export default function Responses() {
         <div className="empty bordered">
           <span className="empty-icon"><Icon name="inbox" size={26} /></span>
           <h3>No responses yet</h3>
-          <p>Share your survey link to start collecting answers.</p>
+          <p>{tr('Share your survey link to start collecting answers.')}</p>
         </div>
       )}
 

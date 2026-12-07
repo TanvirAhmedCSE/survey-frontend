@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import Icon from './Icon.jsx';
+import { useMode } from '../mode.jsx';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: 'home', end: true },
@@ -11,10 +12,13 @@ const NAV = [
   { to: '/settings', label: 'Settings', icon: 'settings' },
 ];
 
+const TOP = ['/', '/surveys', '/analytics', '/templates', '/settings'];
+
 const BUILDER_RE = /^\/surveys\/(new|[^/]+\/edit)$/;
 
 export default function AppLayout() {
   const { user, loading, logout } = useAuth();
+  const { mode, setMode, tr } = useMode(); 
   const { pathname } = useLocation();
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -37,6 +41,12 @@ export default function AppLayout() {
   const initial = (user.name || '?').trim().charAt(0).toUpperCase();
   const narrow = BUILDER_RE.test(pathname);
 
+  function switchMode(m) {
+    if (m === mode) return;
+    setMode(m);
+    if (!TOP.includes(pathname)) nav('/surveys'); 
+  }
+
   function onSearch(value) {
     if (onSurveys) {
       setParams(value ? { q: value } : {}, { replace: true });
@@ -52,14 +62,28 @@ export default function AppLayout() {
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <Link to="/" className="brand side-brand">
           <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
-          Survey Builder
+          {tr('Survey Builder')}
         </Link>
+
+        <div className="mode-switch" role="tablist" aria-label="Type">
+          {[['survey', 'Survey'], ['question', 'Question']].map(([m, label]) => (
+            <button
+              key={m}
+              role="tab"
+              aria-selected={mode === m}
+              className={mode === m ? 'active' : ''}
+              onClick={() => switchMode(m)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
         <nav className="side-nav" aria-label="Main">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}>
               <Icon name={item.icon} size={20} />
-              {item.label}
+              {tr(item.label)}
             </NavLink>
           ))}
         </nav>
@@ -89,7 +113,7 @@ export default function AppLayout() {
             <Icon name="search" size={18} />
             <input
               type="search"
-              placeholder="Search surveys"
+              placeholder={tr('Search surveys')}
               value={q}
               onChange={(e) => onSearch(e.target.value)}
             />

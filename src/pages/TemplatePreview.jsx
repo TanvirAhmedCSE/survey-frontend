@@ -5,6 +5,7 @@ import Icon from '../components/Icon.jsx';
 import HeroArt from '../components/HeroArt.jsx';
 import { useCustomTheme } from '../utils/useCustomTheme';
 import { CUSTOM_COLOR, TEMPLATES, heroStyle, resolveTemplate, themeVars } from '../utils/templates';
+import { useMode } from '../mode.jsx';
 
 const PRESETS = ['#0b7a55', '#1d4ed8', '#7c3aed', '#be123c', '#c2410c', '#0e7490', '#1f2937', '#15803d'];
 
@@ -21,6 +22,7 @@ const DEMO = {
 
 export default function TemplatePreview() {
   const { id } = useParams();
+  const { tr } = useMode();
   const nav = useNavigate();
   const [params] = useSearchParams();
   const fromBuilder = params.get('from') === 'builder';
@@ -137,8 +139,8 @@ export default function TemplatePreview() {
           <form onSubmit={(e) => e.preventDefault()} noValidate>
             <div className={`survey-hero ${t.logo ? 'has-logo' : ''}`} style={heroStyle(t)}>
               <HeroArt category={t.category} logo={t.logo} />
-              <h1>{d.title}</h1>
-              <p>{d.desc}</p>
+              <h1>{tr(d.title)}</h1>
+              <p>{tr(d.desc)}</p>
             </div>
 
             <div className="progress-wrap">

@@ -14,6 +14,7 @@ import { invalidateOverview } from '../utils/overview';
 import { TEMPLATES, CATEGORIES, getTemplate, heroStyle, resolveTemplate } from '../utils/templates';
 import { useCustomTheme } from '../utils/useCustomTheme';
 import { CHOICE_TYPES, TYPE_META } from '../utils/questionTypes';
+import { useMode } from '../mode.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 // ISO (UTC) -> value for <input type="datetime-local"> in the user's own time zone
@@ -50,7 +51,7 @@ function sanitize(list) {
 }
 
 function checkQuestions(title, questions) {
-  if (!title.trim()) return 'Survey title is required';
+  if (!title.trim()) return 'Title is required';
   for (let i = 0; i < questions.length; i++) {
     const q = questions[i];
     if (!q.label.trim()) return `Q${i + 1}: question text is empty`;
@@ -65,6 +66,7 @@ function checkQuestions(title, questions) {
 
 export default function Builder() {
   const { id } = useParams();
+  const { isQuestion, setMode, tr } = useMode();
   const isNew = !id;
   const nav = useNavigate();
   const [params] = useSearchParams();
@@ -98,6 +100,7 @@ export default function Builder() {
     api
       .get(`/surveys/${id}`)
       .then((s) => {
+        setMode(s.isQuestion ? 'question' : 'survey');
         setTitle(s.title);
         setTheme(getTemplate(s.theme).id);
         setDescription(s.description || '');
@@ -143,7 +146,7 @@ export default function Builder() {
     try {
       const sid = id || createdId;
       if (!sid) {
-        const s = await api.post('/surveys', payload);
+        const s = await api.post('/surveys', { ...payload, isQuestion });
         invalidateOverview();
         setCreatedId(s.id); // later saves/publish retries update this survey, not create another
         if (goToEdit) nav(`/surveys/${s.id}/edit`, { replace: true });
@@ -217,7 +220,7 @@ export default function Builder() {
       <div className="builder-bar">
         <Link to="/surveys" className="back">
           <Icon name="arrowLeft" size={16} />
-          All surveys
+          {tr('All surveys')}
         </Link>
         <div className="row gap wrap">
           {msg.text && (
@@ -254,7 +257,7 @@ export default function Builder() {
       )}
 
       <div className="panel stack">
-        <input className="title-input" placeholder="Survey title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input className="title-input" placeholder={tr('Survey title')} value={title} onChange={(e) => setTitle(e.target.value)} />
         <textarea className="desc-input" placeholder="Add a short description (optional)" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
 
@@ -302,12 +305,12 @@ export default function Builder() {
             </div>
             <span className="muted small-text">
               {grace > 0
-                ? `After the deadline the form stays open for ${grace} more minute${grace > 1 ? 's' : ''}. Responses sent in that time are marked as late. After that the survey is closed.`
-                : 'After the deadline the survey is closed and nobody can submit.'}
+                ? tr(`After the deadline the form stays open for ${grace} more minute${grace > 1 ? 's' : ''}. Responses sent in that time are marked as late. After that the survey is closed.`)
+                : tr('After the deadline the survey is closed and nobody can submit.')}
               {' '}Time is in your device time zone.
             </span>
             {deadlineAt && new Date(deadlineAt).getTime() < Date.now() && (
-              <span className="err-text">This time is already in the past. The survey will be closed.</span>
+              <span className="err-text">{tr('This time is already in the past. The survey will be closed.')}</span>
             )}
           </>
         )}

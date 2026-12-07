@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
+import { useMode } from '../mode.jsx';
 import { publicLink } from '../utils/logic';
 import { fmtDate, invalidateOverview } from '../utils/overview';
 import Icon from '../components/Icon.jsx';
@@ -13,6 +14,7 @@ const SORTS = {
 };
 
 export default function MySurveys() {
+  const { mode, tr } = useMode();
   const [surveys, setSurveys] = useState(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
@@ -23,8 +25,17 @@ export default function MySurveys() {
   const q = (params.get('q') || '').trim().toLowerCase();
 
   useEffect(() => {
-    api.get('/surveys').then(setSurveys).catch((e) => setError(e.message));
-  }, []);
+    let alive = true;
+    setSurveys(null);
+    setError('');
+    api
+      .get(`/surveys?type=${mode}`)
+      .then((list) => alive && setSurveys(list))
+      .catch((e) => alive && setError(e.message));
+    return () => {
+      alive = false;
+    };
+  }, [mode]);
 
   async function remove(s) {
     if (!window.confirm(`Delete "${s.title}" and all its responses?`)) return;
@@ -80,12 +91,12 @@ export default function MySurveys() {
     <>
       <div className="page-head">
         <div>
-          <h1 className="h1">My Surveys</h1>
-          <p className="lead">Create, share and manage all of your surveys.</p>
+          <h1 className="h1">{tr('My Surveys')}</h1>
+          <p className="lead">{tr('Create, share and manage all of your surveys.')}</p>
         </div>
         <Link to="/surveys/new" className="btn primary">
           <Icon name="plus" size={18} />
-          New survey
+          {tr('New survey')}
         </Link>
       </div>
 
@@ -95,11 +106,11 @@ export default function MySurveys() {
       {surveys && surveys.length === 0 && (
         <div className="card2 empty">
           <span className="empty-icon"><Icon name="clipboard" size={26} /></span>
-          <h3>No surveys yet</h3>
-          <p>Create your first survey and share the link.</p>
+          <h3>{tr('No surveys yet')}</h3>
+          <p>{tr('Create your first survey and share the link.')}</p>
           <Link to="/surveys/new" className="btn primary">
             <Icon name="plus" size={18} />
-            Create survey
+            {tr('Create survey')}
           </Link>
         </div>
       )}
@@ -121,7 +132,7 @@ export default function MySurveys() {
                   <Icon name="x" size={14} />
                 </button>
               )}
-              <select className="select-sm" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort surveys">
+              <select className="select-sm" value={sort} onChange={(e) => setSort(e.target.value)} aria-label={tr('Sort surveys')}>
                 {Object.entries(SORTS).map(([key, s]) => <option key={key} value={key}>{s.label}</option>)}
               </select>
             </div>
@@ -129,7 +140,7 @@ export default function MySurveys() {
 
           <div className="card2 table2">
             <div className="trow thead">
-              <span>Survey</span>
+              <span>{tr('Survey')}</span>
               <span>Status</span>
               <span>Responses</span>
               <span>Updated</span>
@@ -138,7 +149,7 @@ export default function MySurveys() {
 
             {rows.length === 0 && (
               <div className="empty small">
-                <h3>No matching surveys</h3>
+                <h3>{tr('No matching surveys')}</h3>
                 <p>{filtering ? 'Try a different search or filter.' : 'Nothing to show.'}</p>
               </div>
             )}
@@ -175,7 +186,7 @@ export default function MySurveys() {
                       <Icon name={copied === s.id ? 'check' : 'link'} size={15} />
                     </button>
                   )}
-                  <button className="btn sm icon-only" disabled={busyId === s.id} onClick={() => duplicate(s)} aria-label="Duplicate survey" title="Duplicate">
+                  <button className="btn sm icon-only" disabled={busyId === s.id} onClick={() => duplicate(s)} aria-label={tr('Duplicate survey')} title="Duplicate">
                     <Icon name={busyId === s.id ? 'loader' : 'copy'} size={15} spin={busyId === s.id} />
                   </button>
                   <button className="btn sm danger icon-only" onClick={() => remove(s)} aria-label={`Delete ${s.title}`} title="Delete">

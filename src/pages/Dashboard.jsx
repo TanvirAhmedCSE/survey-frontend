@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
+import { useMode } from '../mode.jsx';
 import Icon from '../components/Icon.jsx';
 import Kpi from '../components/Kpi.jsx';
 import ResponsesChart from '../components/ResponsesChart.jsx';
@@ -13,7 +14,8 @@ const DAY = 86400000;
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { loading, error, data, reload } = useOverview();
+  const { mode, tr } = useMode();
+  const { loading, error, data, reload } = useOverview(mode);
   const [range, setRange] = useState(30);
   const firstName = (user.name || '').trim().split(/\s+/)[0] || 'there';
 
@@ -49,11 +51,11 @@ export default function Dashboard() {
     <div className="page-head">
       <div>
         <h1 className="h1">Dashboard</h1>
-        <p className="lead">Welcome back, {firstName}. Here is how your surveys are doing.</p>
+        <p className="lead">Welcome back, {firstName}. {tr('Here is how your surveys are doing.')}</p>
       </div>
       <Link to="/surveys/new" className="btn primary">
         <Icon name="plus" size={18} />
-        New survey
+        {tr('New survey')}
       </Link>
     </div>
   );
@@ -74,9 +76,9 @@ export default function Dashboard() {
         {hero}
         <div className="card2 empty">
           <span className="empty-icon"><Icon name="clipboard" size={26} /></span>
-          <h3>No surveys yet</h3>
-          <p>Create your first survey to see numbers and trends here.</p>
-          <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />Create survey</Link>
+          <h3>{tr('No surveys yet')}</h3>
+          <p>{tr('Create your first survey to see numbers and trends here.')}</p>
+          <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />{tr('Create survey')}</Link>
         </div>
       </>
     );
@@ -90,14 +92,14 @@ export default function Dashboard() {
       {hero}
 
       <section className="kpis">
-        <Kpi value={s.total} label="Total surveys"
-          foot={s.created30 > 0 ? { dir: 'up', text: `+${s.created30} in the last 30 days` } : { dir: 'flat', text: 'No new surveys in 30 days' }}
+        <Kpi value={s.total} label={tr('Total surveys')}
+          foot={s.created30 > 0 ? { dir: 'up', text: `+${s.created30} in the last 30 days` } : { dir: 'flat', text: tr('No new surveys in 30 days') }}
         />
         <Kpi value={s.totalResponses} label="Total responses"
           foot={{ dir: s.t30.dir, text: `${t30Text} vs previous 30 days` }}
         />
-        <Kpi value={s.published} label="Published surveys"
-          foot={{ dir: 'flat', text: `${s.publishedPct}% of all surveys` }}
+        <Kpi value={s.published} label={tr('Published surveys')}
+          foot={{ dir: 'flat', text: tr(`${s.publishedPct}% of all surveys`) }}
           meter={s.publishedPct}
         />
         <Kpi value={s.p7.current} label="Responses, last 7 days"
@@ -108,10 +110,10 @@ export default function Dashboard() {
       <section className="dash-grid">
         <div className="card2 recent">
           <div className="card2-head">
-            <h2 className="card2-title">Recent surveys</h2>
+            <h2 className="card2-title">{tr('Recent surveys')}</h2>
             <Link to="/surveys" className="link-more">View all<Icon name="arrowRight" size={15} /></Link>
           </div>
-          {s.recent.map((x, i) => (
+          {s.recent.map((x) => (
             <div className="rrow" key={x.id}>
               <div className="grow">
                 <Link to={`/surveys/${x.id}/edit`} className="rr-title">{x.title}</Link>
@@ -147,18 +149,18 @@ export default function Dashboard() {
               </span>
             </div>
             <ResponsesChart series={chart.series} />
-            {data.capped && <p className="chart-note">Chart uses your 20 most recent surveys that have responses.</p>}
+            {data.capped && <p className="chart-note">{tr('Chart uses your 20 most recent surveys that have responses.')}</p>}
           </div>
         </div>
 
         <div className="pair">
           <div className="card2">
             <div className="card2-head">
-              <h2 className="card2-title gold">Top performing surveys</h2>
+              <h2 className="card2-title gold">{tr('Top performing surveys')}</h2>
               <Link to="/analytics" className="link-more">View all<Icon name="arrowRight" size={15} /></Link>
             </div>
             <div className="tp">
-              {s.top.length === 0 && <p className="muted pad">Responses will rank your surveys here.</p>}
+              {s.top.length === 0 && <p className="muted pad">{tr('Responses will rank your surveys here.')}</p>}
               {s.top.map((x, i) => {
                 const share = s.totalResponses ? Math.round((x._count.responses / s.totalResponses) * 100) : 0;
                 return (
@@ -198,7 +200,7 @@ export default function Dashboard() {
                 <Icon name="users" size={18} />
                 <div>
                   <strong>{s.avg}</strong>
-                  <p>Average responses per survey</p>
+                  <p>{tr('Average responses per survey')}</p>
                 </div>
               </div>
             </div>

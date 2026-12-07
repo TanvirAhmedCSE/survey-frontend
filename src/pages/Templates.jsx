@@ -4,9 +4,11 @@ import Icon from '../components/Icon.jsx';
 import HeroArt from '../components/HeroArt.jsx';
 import { CATEGORIES, TEMPLATES, heroStyle, resolveTemplate } from '../utils/templates';
 import { useCustomTheme } from '../utils/useCustomTheme';
+import { useMode } from '../mode.jsx';
 
 export default function Templates() {
   const nav = useNavigate();
+  const { tr } = useMode();
   const [cat, setCat] = useState('All');
   const { custom } = useCustomTheme();
   const list = TEMPLATES
@@ -18,7 +20,7 @@ export default function Templates() {
       <div className="page-head">
         <div>
           <h1 className="h1">Templates</h1>
-          <p className="lead">Pick a design for your survey page. You can change it later in the builder.</p>
+          <p className="lead">{tr('Pick a design for your survey page. You can change it later in the builder.')}</p>
         </div>
       </div>
 
@@ -36,7 +38,7 @@ export default function Templates() {
             <div className="tpl-prev" style={{ background: t.bg }}>
               <div className="tpl-hero" style={heroStyle(t)}>
                 <HeroArt category={t.category} logo={t.logo} />
-                <b>Survey title</b>
+                <b>{tr('Survey title')}</b>
                 <i />
               </div>
               <div className="tpl-card"><i /><i /></div>

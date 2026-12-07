@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useMode } from '../mode.jsx';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import Icon from '../components/Icon.jsx';
@@ -12,9 +13,12 @@ import {
 const TICK = { fill: '#656b67', fontSize: 12 };
 
 export default function Analytics() {
-  const { loading, error, data, reload } = useOverview();
+  const { mode, tr } = useMode();
+  const { loading, error, data, reload } = useOverview(mode);
   const [range, setRange] = useState(30);
   const [surveyId, setSurveyId] = useState('');
+
+  useEffect(() => setSurveyId(''), [mode]); 
 
   const a = useMemo(() => {
     if (!data) return null;
@@ -50,11 +54,11 @@ export default function Analytics() {
     <div className="page-head">
       <div>
         <h1 className="h1">Analytics</h1>
-        <p className="lead">See how your surveys are performing over time.</p>
+        <p className="lead">{tr('See how your surveys are performing over time.')}</p>
       </div>
       <div className="row gap wrap">
-        <select className="select-sm" value={surveyId} onChange={(e) => setSurveyId(e.target.value)} aria-label="Survey">
-          <option value="">All surveys</option>
+        <select className="select-sm" value={surveyId} onChange={(e) => setSurveyId(e.target.value)} aria-label={tr('Survey')}>
+          <option value="">{tr('All surveys')}</option>
           {a?.withData.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
         </select>
         <select className="select-sm" value={range} onChange={(e) => setRange(Number(e.target.value))} aria-label="Time range">
@@ -78,8 +82,8 @@ export default function Analytics() {
         <div className="card2 empty">
           <span className="empty-icon"><Icon name="chart" size={26} /></span>
           <h3>Nothing to analyse yet</h3>
-          <p>Publish a survey and share the link. Trends will appear here.</p>
-          <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />Create survey</Link>
+          <p>{tr('Publish a survey and share the link. Trends will appear here.')}</p>
+          <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />{tr('Create survey')}</Link>
         </div>
       </>
     );
@@ -94,7 +98,7 @@ export default function Analytics() {
       <section className="kpis">
         <Kpi value={a.counts.current} label={`Responses, last ${range} days`}
           foot={{ dir: a.t.dir, text: `${trendLabel(a.t, a.counts.current)} vs previous ${range} days` }} />
-        <Kpi value={`${a.activeCount} of ${data.surveys.length}`} label="Surveys with responses"
+        <Kpi value={`${a.activeCount} of ${data.surveys.length}`} label={tr('Surveys with responses')}
           foot={{ dir: 'flat', text: `In the last ${range} days` }}
           meter={Math.round((a.activeCount / data.surveys.length) * 100)} />
         <Kpi value={perDay} label="Average per day"
@@ -106,18 +110,18 @@ export default function Analytics() {
       <section className="card2 spaced">
         <div className="card2-head">
           <h2 className="card2-title">Responses over time</h2>
-          <span className="muted small-text">{surveyId ? 'Selected survey' : 'All surveys'}</span>
+          <span className="muted small-text">{surveyId ? tr('Selected survey') : tr('All surveys')}</span>
         </div>
         <div className="overview-body">
           <ResponsesChart series={a.series} height={300} />
-          {data.capped && !surveyId && <p className="chart-note">Trends use your 20 most recent surveys that have responses.</p>}
+          {data.capped && !surveyId && <p className="chart-note">{tr('Trends use your 20 most recent surveys that have responses.')}</p>}
         </div>
       </section>
 
       <section className="two-col">
         <div className="card2">
           <div className="card2-head plain">
-            <h2 className="card2-title">Responses by survey</h2>
+            <h2 className="card2-title">{tr('Responses by survey')}</h2>
             <span className="muted small-text">Last {range} days</span>
           </div>
           <div className="bars-list">
@@ -153,10 +157,10 @@ export default function Analytics() {
 
       <section className="card2 table2 spaced">
         <div className="card2-head">
-          <h2 className="card2-title">All surveys</h2>
+          <h2 className="card2-title">{tr('All surveys')}</h2>
         </div>
         <div className="trow thead cols-an">
-          <span>Survey</span><span>Status</span><span>Total</span><span>Last {range} days</span><span>Last response</span><span className="right">Details</span>
+          <span>{tr('Survey')}</span><span>Status</span><span>Total</span><span>Last {range} days</span><span>Last response</span><span className="right">Details</span>
         </div>
         {a.rows.map((r) => (
           <div className="trow cols-an" key={r.survey.id}>

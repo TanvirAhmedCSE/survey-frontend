@@ -717,3 +717,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 
 /* Space between the upload button and its hint text */
 .file-hint { margin-top: .6rem; }
+
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;background:#eceeeb;border-radius:10px}
+.mode-switch button{border:0;background:transparent;padding:.55rem .5rem;border-radius:7px;font:inherit;font-weight:600;color:#656b67;cursor:pointer}
+.mode-switch button.active{background:#0b7a55;color:#fff}
