@@ -91,6 +91,7 @@ export default function AuthPage({ mode }) {
           )}
           <label className="field">Email<input type="email" value={form.email} onChange={set('email')} required autoComplete="email" /></label>
           <label className="field">Password<input type="password" value={form.password} onChange={set('password')} required minLength={6} autoComplete={isReg ? 'new-password' : 'current-password'} /></label>
+          {!isReg && <p className="switch"><Link to="/forgot-password">Forgot password?</Link></p>}
           <button className="btn primary block" disabled={busy}>
             {busy ? <Icon name="loader" spin /> : null}
             {busy ? 'Please wait' : isReg ? 'Create account' : 'Log in'}

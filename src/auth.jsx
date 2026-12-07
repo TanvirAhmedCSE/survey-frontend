@@ -31,6 +31,11 @@ export function AuthProvider({ children }) {
     setToken(null);
     setUser(null);
   };
+  const updateUser = (patch) => setUser((u) => ({ ...u, ...patch }));
 
-  return <AuthCtx.Provider value={{ user, loading, login, logout }}>{children}</AuthCtx.Provider>;
+  return (
+    <AuthCtx.Provider value={{ user, loading, login, logout, updateUser }}>
+      {children}
+    </AuthCtx.Provider>
+  );
 }
