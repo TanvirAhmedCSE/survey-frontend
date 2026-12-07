@@ -48,6 +48,18 @@ export default function PublicSurvey() {
     [survey, answers]
   );
 
+  // warn before closing/refreshing the tab if something is answered but not submitted yet
+  useEffect(() => {
+    const dirty = !done && !closedByServer && Object.values(answers).some((v) => !isEmpty(v));
+    if (!dirty) return;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = ''; // required by some browsers to show the dialog
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [answers, done, closedByServer]);
+
   const set = (id, v) => setAnswers((a) => ({ ...a, [id]: v }));
 
   async function submit(e) {
