@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../api';
 import { computeVisible } from '../utils/logic';
+import { deadlineState, fmtCountdown, fmtDateTime } from '../utils/deadline';
 import { resolveTemplate, heroStyle, themeVars } from '../utils/templates';
 import Icon from '../components/Icon.jsx';
 import HeroArt from '../components/HeroArt.jsx';
@@ -18,13 +19,26 @@ export default function PublicSurvey() {
   const [missing, setMissing] = useState([]);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [offset, setOffset] = useState(0); // server time minus device time
+  const [now, setNow] = useState(Date.now());
+  const [closedByServer, setClosedByServer] = useState(false);
 
   useEffect(() => {
     api
       .get(`/public/surveys/${slug}`, { auth: false })
-      .then(setSurvey)
+      .then((s) => {
+        if (s.serverNow) setOffset(new Date(s.serverNow).getTime() - Date.now());
+        setSurvey(s);
+      })
       .catch((e) => setError(e.message));
   }, [slug]);
+
+  // tick every second only when the survey has a deadline
+  useEffect(() => {
+    if (!survey?.deadline) return;
+    const h = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(h);
+  }, [survey]);
 
   const visible = useMemo(
     () => (survey ? computeVisible(survey.questions, answers) : {}),
@@ -55,6 +69,10 @@ export default function PublicSurvey() {
       await api.post(`/public/surveys/${slug}/submit`, { answers: payload }, { auth: false });
       setDone(true);
     } catch (err) {
+      if (err.code === 'SURVEY_CLOSED') {
+        setClosedByServer(true);
+        return;
+      }
       setServerErrors(err.errors || [err.message]);
     } finally {
       setBusy(false);
@@ -77,9 +95,26 @@ export default function PublicSurvey() {
     return (
       <div className="public">
         <div className="panel done">
-          <span className="done-mark"><Icon name="clipboard" size={30} /></span>
+          <span className="done-mark"><Icon name="check" size={30} /></span>
           <h2 className="h2">Thank you</h2>
           <p className="muted">Your response has been recorded. You can close this page.</p>
+        </div>
+      </div>
+    );
+
+  const dl = deadlineState(survey.deadline, survey.graceMinutes, now + offset);
+
+  if (closedByServer || dl.state === 'closed')
+    return (
+      <div className="public">
+        <div className="empty bordered">
+          <span className="empty-icon"><Icon name="clock" size={26} /></span>
+          <h3>This survey is closed</h3>
+          <p>
+            {survey.deadline
+              ? `The deadline was ${fmtDateTime(survey.deadline)}${survey.graceMinutes ? ` (+${survey.graceMinutes} min extra time)` : ''}. Responses are no longer accepted.`
+              : 'Responses are no longer accepted.'}
+          </p>
         </div>
       </div>
     );
@@ -98,6 +133,24 @@ export default function PublicSurvey() {
             <h1>{survey.title}</h1>
             {survey.description && <p>{survey.description}</p>}
           </div>
+
+          {survey.deadline && (
+            <div className={`alert ${dl.state === 'late' ? '' : 'is-info'}`}>
+              {dl.state === 'late' ? (
+                <>
+                  The deadline has passed. If you submit now, your response will be{' '}
+                  <strong>{dl.lateMinutes} minute{dl.lateMinutes > 1 ? 's' : ''} late</strong>.
+                  {' '}This form closes in <strong>{fmtCountdown(dl.msLeft)}</strong>.
+                </>
+              ) : (
+                <>
+                  Closes on <strong>{fmtDateTime(survey.deadline)}</strong>
+                  {survey.graceMinutes > 0 && ` (+${survey.graceMinutes} min extra time, counted as late)`}.
+                  {' '}Time left: <strong>{fmtCountdown(dl.msLeft)}</strong>
+                </>
+              )}
+            </div>
+          )}
 
           {shown.length > 0 && (
             <div className="progress-wrap">

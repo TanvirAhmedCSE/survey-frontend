@@ -101,6 +101,12 @@ export default function Responses() {
       <div className="stats">
         <div className="stat"><small>Total responses</small><strong>{data.total}</strong></div>
         <div className="stat"><small>Questions</small><strong>{questions.length}</strong></div>
+        {data.survey.deadline && (
+          <div className="stat">
+            <small>Late responses</small>
+            <strong>{data.responses.filter((r) => r.lateMinutes > 0).length}</strong>
+          </div>
+        )}
       </div>
 
       {data.total === 0 && (
@@ -165,7 +171,12 @@ export default function Responses() {
             <tbody>
               {data.responses.map((r) => (
                 <tr key={r.id}>
-                  <td className="cell-muted">{new Date(r.submittedAt).toLocaleString()}</td>
+                  <td className="cell-muted">
+                    {new Date(r.submittedAt).toLocaleString()}
+                    {r.lateMinutes > 0 && (
+                      <span className="status" style={{ marginLeft: '.5rem' }}>Late {r.lateMinutes} min</span>
+                    )}
+                  </td>
                   {questions.map((q) => <td key={q.id}><Answer v={r.answers[q.id]} /></td>)}
                   <td>
                     <button className="btn danger sm" onClick={() => removeResponse(r.id)}>

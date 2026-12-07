@@ -15,6 +15,13 @@ import { TEMPLATES, CATEGORIES, getTemplate, heroStyle, resolveTemplate } from '
 import { useCustomTheme } from '../utils/useCustomTheme';
 import { CHOICE_TYPES, TYPE_META } from '../utils/questionTypes';
 
+const pad = (n) => String(n).padStart(2, '0');
+// ISO (UTC) -> value for <input type="datetime-local"> in the user's own time zone
+function toLocalInput(iso) {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 const uid = () => 'q' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
 
 const ADD_TYPES = Object.entries(TYPE_META).map(([type, m]) => ({ type, ...m }));
@@ -74,6 +81,9 @@ export default function Builder() {
   const [slugInput, setSlugInput] = useState('');
   const [createdId, setCreatedId] = useState(null); // new survey saved but not yet navigated
   const [theme, setTheme] = useState(getTemplate(params.get('template')).id);
+  const [deadlineOn, setDeadlineOn] = useState(false);
+  const [deadlineAt, setDeadlineAt] = useState('');
+  const [grace, setGrace] = useState(0);
 
   const setQuestions = (fn) =>
     setQuestionsRaw((prev) => sanitize(typeof fn === 'function' ? fn(prev) : fn));
@@ -94,6 +104,9 @@ export default function Builder() {
         setQuestionsRaw(s.questions || []);
         setMeta({ slug: s.slug, isPublished: s.isPublished });
         setSlugInput(s.slug || '');
+        setDeadlineOn(!!s.deadline);
+        setDeadlineAt(s.deadline ? toLocalInput(s.deadline) : '');
+        setGrace(s.graceMinutes || 0);
       })
       .catch((e) => setMsg({ type: 'error', text: e.message }))
       .finally(() => setLoading(false));
@@ -118,7 +131,15 @@ export default function Builder() {
       setMsg({ type: 'error', text: problem });
       return null;
     }
-    const payload = { title, description, questions, theme };
+    if (deadlineOn && (!deadlineAt || Number.isNaN(new Date(deadlineAt).getTime()))) {
+      setMsg({ type: 'error', text: 'Pick the deadline date and time' });
+      return null;
+    }
+    const payload = {
+      title, description, questions, theme,
+      deadline: deadlineOn ? new Date(deadlineAt).toISOString() : null,
+      graceMinutes: deadlineOn ? grace : 0,
+    };
     try {
       const sid = id || createdId;
       if (!sid) {
@@ -251,6 +272,44 @@ export default function Builder() {
         </div>
         {meta.isPublished && meta.slug && slugInput.trim() && slugInput.trim() !== meta.slug && (
           <span className="err-text">Re-publishing will change the link. The old link will stop working.</span>
+        )}
+      </div>
+
+      <div className="panel stack">
+        <div className="panel-title">
+          Deadline<small>Optional. Responses are blocked after this time.</small>
+        </div>
+        <label className="check">
+          <input type="checkbox" checked={deadlineOn} onChange={(e) => setDeadlineOn(e.target.checked)} />
+          <span>Set a deadline</span>
+        </label>
+        {deadlineOn && (
+          <>
+            <div className="row gap wrap">
+              <input
+                type="datetime-local"
+                value={deadlineAt}
+                onChange={(e) => setDeadlineAt(e.target.value)}
+                style={{ width: 'auto' }}
+                aria-label="Deadline date and time"
+              />
+              <select className="select-sm" value={grace} onChange={(e) => setGrace(Number(e.target.value))} aria-label="Extra time after the deadline">
+                <option value={0}>No extra time</option>
+                {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n}>+{n} minute{n > 1 ? 's' : ''} extra</option>
+                ))}
+              </select>
+            </div>
+            <span className="muted small-text">
+              {grace > 0
+                ? `After the deadline the form stays open for ${grace} more minute${grace > 1 ? 's' : ''}. Responses sent in that time are marked as late. After that the survey is closed.`
+                : 'After the deadline the survey is closed and nobody can submit.'}
+              {' '}Time is in your device time zone.
+            </span>
+            {deadlineAt && new Date(deadlineAt).getTime() < Date.now() && (
+              <span className="err-text">This time is already in the past. The survey will be closed.</span>
+            )}
+          </>
         )}
       </div>
 
