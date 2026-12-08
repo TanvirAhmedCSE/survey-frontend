@@ -6,7 +6,7 @@ import { useMode } from '../mode.jsx';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: 'home', end: true },
-  { to: '/surveys', label: 'My Surveys', icon: 'clipboard' },
+  { to: '/surveys', label: 'My Surveys', icon: 'list', qIcon: 'help' },
   { to: '/analytics', label: 'Analytics', icon: 'chart' },
   { to: '/templates', label: 'Templates', icon: 'grid' },
   { to: '/settings', label: 'Settings', icon: 'settings' },
@@ -82,7 +82,7 @@ export default function AppLayout() {
         <nav className="side-nav" aria-label="Main">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}>
-              <Icon name={item.icon} size={20} />
+              <Icon name={mode === 'question' && item.qIcon ? item.qIcon : item.icon} size={20} />
               {tr(item.label)}
             </NavLink>
           ))}
