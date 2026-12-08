@@ -722,3 +722,5 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   .tp-row { grid-template-columns: 1.4rem minmax(0, 1fr) auto; }
   .tp-bar { display: none; }
 }
+
+.table2 .thead .right { text-align: center; }
