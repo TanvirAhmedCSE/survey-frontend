@@ -727,4 +727,5 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 
 .rules-text { white-space: pre-wrap; word-break: break-word; line-height: 1.7; }
 
+/* Remove it if images need to fixed in full width of form */
 .qcard .q-img { align-self: flex-start; }
