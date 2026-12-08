@@ -77,6 +77,7 @@ export default function Responses() {
     return <div className="splash"><Icon name="loader" size={28} spin /></div>;
 
   const questions = data.survey.questions;
+  const isQ = !!data.survey.isQuestion;
 
   return (
     <>
@@ -103,7 +104,7 @@ export default function Responses() {
       <div className="stats">
         <div className="stat"><small>Total responses</small><strong>{data.total}</strong></div>
         <div className="stat"><small>Questions</small><strong>{questions.length}</strong></div>
-        {data.survey.deadline && (
+        {isQ && data.survey.deadline && (
           <div className="stat">
             <small>Late responses</small>
             <strong>{data.responses.filter((r) => r.lateMinutes > 0).length}</strong>
@@ -167,7 +168,7 @@ export default function Responses() {
               <tr>
                 <th>Submitted</th>
                 <th>Deadline</th>
-                <th>Extra Minute(s)</th>
+                {isQ && <th>Extra Minute(s)</th>}
                 {questions.map((q) => <th key={q.id}>{q.label}</th>)}
                 <th></th>
               </tr>
@@ -179,12 +180,12 @@ export default function Responses() {
                   <tr key={r.id}>
                     <td className="cell-muted">
                       {new Date(r.submittedAt).toLocaleString()}
-                      {lateSec > 0 && (
+                      {isQ && lateSec > 0 && (
                         <span className="status" style={{ marginLeft: '.5rem' }}>Late {fmtLate(lateSec)}</span>
                       )}
                     </td>
                     <td className="cell-muted">{r.deadlineAt ? fmtDateTime(r.deadlineAt) : '-'}</td>
-                    <td className="cell-muted">{r.graceMinutes > 0 ? `${r.graceMinutes} min` : '-'}</td>
+                    {isQ && <td className="cell-muted">{r.graceMinutes > 0 ? `${r.graceMinutes} min` : '-'}</td>}
                     {questions.map((q) => <td key={q.id}><Answer v={r.answers[q.id]} /></td>)}
                     <td>
                       <button className="btn danger sm" onClick={() => removeResponse(r.id)}>
