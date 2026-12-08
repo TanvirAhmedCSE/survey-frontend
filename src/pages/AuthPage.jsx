@@ -5,7 +5,7 @@ import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
 
 const POINTS = [
-  'Drag and drop questions',
+  'Drag and drop questions for surveys and examinations',
   'Show or hide questions based on earlier answers',
   'Live charts and one-click CSV export',
 ];
