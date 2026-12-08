@@ -295,6 +295,16 @@ export default function Builder() {
               </optgroup>
             ))}
           </select>
+          {theme !== 'custom' && (
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => window.open(`/templates/${theme}/preview?from=builder`, '_blank')}
+            >
+              <Icon name="external" size={15} />
+              Preview
+            </button>
+          )}
           {theme === 'custom' && (
             <button
               type="button"
