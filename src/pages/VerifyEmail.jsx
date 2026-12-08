@@ -67,7 +67,7 @@ export default function VerifyEmail() {
       <aside className="auth-aside">
         <span className="brand">
           <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
-          Survey Builder
+          Survey & Question Builder
         </span>
         <div>
           <h2 className="auth-display">One last step.</h2>

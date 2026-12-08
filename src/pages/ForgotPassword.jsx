@@ -64,7 +64,7 @@ export default function ForgotPassword() {
       <aside className="auth-aside">
         <span className="brand">
           <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
-          Survey Builder
+          Survey & Question Builder
         </span>
         <div>
           <h2 className="auth-display">Locked out?<br />No problem.</h2>
