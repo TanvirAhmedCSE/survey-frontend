@@ -141,7 +141,7 @@ export default function Builder() {
     const payload = {
       title, description, questions, theme,
       deadline: deadlineOn ? new Date(deadlineAt).toISOString() : null,
-      graceMinutes: deadlineOn ? grace : 0,
+      graceMinutes: deadlineOn && isQuestion ? grace : 0,
     };
     try {
       const sid = id || createdId;
@@ -296,12 +296,14 @@ export default function Builder() {
                 style={{ width: 'auto' }}
                 aria-label="Deadline date and time"
               />
-              <select className="select-sm" value={grace} onChange={(e) => setGrace(Number(e.target.value))} aria-label="Extra time after the deadline">
-                <option value={0}>No extra time</option>
-                {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={n}>+{n} minute{n > 1 ? 's' : ''} extra</option>
-                ))}
-              </select>
+              {isQuestion && (
+                <select className="select-sm" value={grace} onChange={(e) => setGrace(Number(e.target.value))} aria-label="Extra time after the deadline">
+                  <option value={0}>No extra time</option>
+                  {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>+{n} minute{n > 1 ? 's' : ''} extra</option>
+                  ))}
+                </select>
+              )}
             </div>
             <span className="muted small-text">
               {grace > 0
