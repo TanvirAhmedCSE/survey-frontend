@@ -3,7 +3,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { api } from '../api';
 import Icon from './Icon.jsx';
-import { CHOICE_TYPES, MAX_MB, TYPE_META } from '../utils/questionTypes';
+import { CHOICE_TYPES, MAX_IMAGES, MAX_MB, TYPE_META } from '../utils/questionTypes';
 
 const OPT_ICON = { mcq: 'circle', checkbox: 'checkSquare', dropdown: 'chevronDown' };
 const HINT = {
@@ -44,6 +44,7 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
   const src = cond && earlier.find((p) => p.id === cond.questionId);
   const numbers = src?.type === 'scale' ? range(src.scale?.min ?? 1, src.scale?.max ?? 5) : [1, 2, 3, 4, 5];
   const sc = q.scale || { min: 1, max: 5 };
+  const imgs = q.images || (q.image ? [q.image] : []);
 
   const setCond = (questionId, operator, value) =>
     onChange({ condition: { questionId, [operator]: value } });
@@ -59,7 +60,7 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
     setUp({ busy: true, err: '' });
     try {
       const r = await api.upload('/uploads/image', f);
-      onChange({ image: r.url });
+      onChange({ images: [...imgs, r.url], image: undefined });
       setUp({ busy: false, err: '' });
     } catch (ex) {
       setUp({ busy: false, err: ex.message });
@@ -98,15 +99,18 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
         onChange={(e) => onChange({ description: e.target.value })}
       />
 
-      {q.image && (
-        <div className="q-img-wrap">
-          <img className="q-img" src={q.image} alt="" />
-          <button className="btn sm danger ghost" onClick={() => onChange({ image: undefined })}>
+      {imgs.map((src, i) => (
+        <div className="q-img-wrap" key={src}>
+          <img className="q-img" src={src} alt="" />
+          <button
+            className="btn sm danger ghost"
+            onClick={() => onChange({ images: imgs.filter((_, idx) => idx !== i), image: undefined })}
+          >
             <Icon name="trash" size={14} />
             Remove image
           </button>
         </div>
-      )}
+      ))}
 
       {CHOICE_TYPES.includes(q.type) && (
         <div className="opt-list">
@@ -189,11 +193,13 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
           <span>Show only if</span>
         </label>
 
-        <label className="btn sm">
-          <Icon name={up.busy ? 'loader' : 'image'} size={15} spin={up.busy} />
-          {up.busy ? 'Uploading' : q.image ? 'Change image' : 'Add image'}
-          <input type="file" accept="image/*" style={{ display: 'none' }} disabled={up.busy} onChange={pickImage} />
-        </label>
+        {imgs.length < MAX_IMAGES && (
+          <label className="btn sm">
+            <Icon name={up.busy ? 'loader' : 'image'} size={15} spin={up.busy} />
+            {up.busy ? 'Uploading' : imgs.length ? `Add image (${imgs.length}/${MAX_IMAGES})` : 'Add image'}
+            <input type="file" accept="image/*" style={{ display: 'none' }} disabled={up.busy} onChange={pickImage} />
+          </label>
+        )}
       </div>
       {up.err && <span className="err-text">{up.err}</span>}
 

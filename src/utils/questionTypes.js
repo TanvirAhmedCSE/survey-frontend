@@ -14,3 +14,4 @@ export const TYPE_META = {
 export const CHOICE_TYPES = ['mcq', 'checkbox', 'dropdown'];
 export const ACCEPT = '.jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt';
 export const MAX_MB = 5;
+export const MAX_IMAGES = 3;

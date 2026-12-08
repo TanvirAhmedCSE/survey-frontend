@@ -197,7 +197,9 @@ export default function PublicSurvey() {
                 </label>
 
                 {q.description && <p className="q-desc">{q.description}</p>}
-                {q.image && <img className="q-img" src={q.image} alt="" />}
+                {(q.images || (q.image ? [q.image] : [])).map((src, i) => (
+                  <img className="q-img" src={src} alt="" key={i} />
+                ))}
                 <QuestionInput q={q} value={answers[q.id]} onChange={(v) => set(q.id, v)} slug={slug} />
 
                 {missing.includes(q.id) && (
