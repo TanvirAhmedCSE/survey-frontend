@@ -154,6 +154,12 @@ export default function PublicSurvey() {
             {survey.description && <p>{survey.description}</p>}
           </div>
 
+          {survey.rules && (
+            <div className="panel rules-card">
+              <p className="rules-text">{survey.rules}</p>
+            </div>
+          )}
+
           {survey.deadline && (
             <div className={`alert ${dl.state === 'late' ? '' : 'is-info'}`}>
               {dl.state === 'late' ? (

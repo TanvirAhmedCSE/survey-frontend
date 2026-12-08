@@ -74,6 +74,8 @@ export default function Builder() {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [rulesOn, setRulesOn] = useState(false);
+  const [rules, setRules] = useState('');
   const [questions, setQuestionsRaw] = useState([]);
   const [meta, setMeta] = useState({ slug: null, isPublished: false });
   const [loading, setLoading] = useState(!isNew);
@@ -104,6 +106,8 @@ export default function Builder() {
         setTitle(s.title);
         setTheme(getTemplate(s.theme).id);
         setDescription(s.description || '');
+        setRulesOn(!!s.rules);
+        setRules(s.rules || '');
         setQuestionsRaw(s.questions || []);
         setMeta({ slug: s.slug, isPublished: s.isPublished });
         setSlugInput(s.slug || '');
@@ -138,8 +142,13 @@ export default function Builder() {
       setMsg({ type: 'error', text: 'Pick the deadline date and time' });
       return null;
     }
+    if (rulesOn && !rules.trim()) {
+      setMsg({ type: 'error', text: 'Write the rules, or turn them off' });
+      return null;
+    }
     const payload = {
       title, description, questions, theme,
+      rules: rulesOn ? rules.trim() : null,
       deadline: deadlineOn ? new Date(deadlineAt).toISOString() : null,
       graceMinutes: deadlineOn && isQuestion ? grace : 0,
     };
@@ -259,6 +268,25 @@ export default function Builder() {
       <div className="panel stack">
         <input className="title-input" placeholder={tr('Survey title')} value={title} onChange={(e) => setTitle(e.target.value)} />
         <textarea className="desc-input" placeholder="Add a short description (optional)" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+      </div>
+
+      <div className="panel stack">
+        <div className="panel-title">
+          Define rules<small>Optional. Shown above the form.</small>
+        </div>
+        <label className="check">
+          <input type="checkbox" checked={rulesOn} onChange={(e) => setRulesOn(e.target.checked)} />
+          <span>Add rules</span>
+        </label>
+        {rulesOn && (
+          <textarea
+            rows={8}
+            maxLength={3000}
+            placeholder="Write the rules here. Line breaks are kept."
+            value={rules}
+            onChange={(e) => setRules(e.target.value)}
+          />
+        )}
       </div>
 
       <div className="panel stack">
