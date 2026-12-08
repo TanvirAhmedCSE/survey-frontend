@@ -266,30 +266,6 @@ export default function Builder() {
       )}
 
       <div className="panel stack">
-        <input className="title-input" placeholder={tr('Survey title')} value={title} onChange={(e) => setTitle(e.target.value)} />
-        <textarea className="desc-input" placeholder="Add a short description (optional)" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
-      </div>
-
-      <div className="panel stack">
-        <div className="panel-title">
-          Define rules<small>Optional. Shown above the form.</small>
-        </div>
-        <label className="check">
-          <input type="checkbox" checked={rulesOn} onChange={(e) => setRulesOn(e.target.checked)} />
-          <span>Add rules</span>
-        </label>
-        {rulesOn && (
-          <textarea
-            rows={8}
-            maxLength={3000}
-            placeholder="Write the rules here. Line breaks are kept."
-            value={rules}
-            onChange={(e) => setRules(e.target.value)}
-          />
-        )}
-      </div>
-
-      <div className="panel stack">
         <div className="panel-title">
           Public link name<small>Optional. Use a-z, 0-9 and hyphens.</small>
         </div>
@@ -304,6 +280,11 @@ export default function Builder() {
         {meta.isPublished && meta.slug && slugInput.trim() && slugInput.trim() !== meta.slug && (
           <span className="err-text">Re-publishing will change the link. The old link will stop working.</span>
         )}
+      </div>
+
+      <div className="panel stack">
+        <input className="title-input" placeholder={tr('Survey title')} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <textarea className="desc-input" placeholder="Add a short description (optional)" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
 
       <div className="panel stack">
@@ -343,6 +324,25 @@ export default function Builder() {
               <span className="err-text">{tr('This time is already in the past. The survey will be closed.')}</span>
             )}
           </>
+        )}
+      </div>
+
+      <div className="panel stack">
+        <div className="panel-title">
+          Define rules<small>Optional. Shown above the form.</small>
+        </div>
+        <label className="check">
+          <input type="checkbox" checked={rulesOn} onChange={(e) => setRulesOn(e.target.checked)} />
+          <span>Add rules</span>
+        </label>
+        {rulesOn && (
+          <textarea
+            rows={8}
+            maxLength={3000}
+            placeholder="Write the rules here. Line breaks are kept."
+            value={rules}
+            onChange={(e) => setRules(e.target.value)}
+          />
         )}
       </div>
 
