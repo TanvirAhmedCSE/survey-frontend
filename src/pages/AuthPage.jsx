@@ -5,7 +5,7 @@ import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
 
 const POINTS = [
-  'Drag and drop question builder',
+  'Drag and drop questions',
   'Show or hide questions based on earlier answers',
   'Live charts and one-click CSV export',
 ];
@@ -59,7 +59,7 @@ export default function AuthPage({ mode }) {
       <aside className="auth-aside">
         <span className="brand">
           <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
-          Survey Builder
+          Survey & Question Builder
         </span>
         <div>
           <h2 className="auth-display">Ask better.<br />Get answers<br />that count.</h2>
@@ -79,7 +79,7 @@ export default function AuthPage({ mode }) {
         <form className="auth-form" onSubmit={submit}>
           <span className="brand auth-mobile-brand">
             <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
-            Survey Builder
+            Survey & Question Builder
           </span>
           <div>
             <h1 className="h1">{isReg ? 'Create your account' : 'Welcome back'}</h1>
