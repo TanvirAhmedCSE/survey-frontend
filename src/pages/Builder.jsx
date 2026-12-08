@@ -283,6 +283,32 @@ export default function Builder() {
       </div>
 
       <div className="panel stack">
+        <div className="row gap wrap">
+          <div className="panel-title">Theme</div>
+          <span className="theme-swatch" style={heroStyle(resolveTemplate(theme, custom))} />
+          <select className="select-sm" value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Theme">
+            {CATEGORIES.filter((c) => c !== 'All').map((c) => (
+              <optgroup key={c} label={c}>
+                {TEMPLATES.filter((t) => t.category === c).map((t) => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          {theme === 'custom' && (
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => window.open('/templates/custom/preview?from=builder', '_blank')}
+            >
+              <Icon name={custom?.logo ? 'pencil' : 'image'} size={15} />
+              {custom?.logo ? 'Customize your template' : 'Set a logo'}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="panel stack">
         <input className="title-input" placeholder={tr('Survey title')} value={title} onChange={(e) => setTitle(e.target.value)} />
         <textarea className="desc-input" placeholder="Add a short description (optional)" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
@@ -344,32 +370,6 @@ export default function Builder() {
             onChange={(e) => setRules(e.target.value)}
           />
         )}
-      </div>
-
-      <div className="panel stack">
-        <div className="row gap wrap">
-          <div className="panel-title">Theme</div>
-          <span className="theme-swatch" style={heroStyle(resolveTemplate(theme, custom))} />
-          <select className="select-sm" value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Theme">
-            {CATEGORIES.filter((c) => c !== 'All').map((c) => (
-              <optgroup key={c} label={c}>
-                {TEMPLATES.filter((t) => t.category === c).map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          {theme === 'custom' && (
-            <button
-              type="button"
-              className="btn sm"
-              onClick={() => window.open('/templates/custom/preview?from=builder', '_blank')}
-            >
-              <Icon name={custom?.logo ? 'pencil' : 'image'} size={15} />
-              {custom?.logo ? 'Customize your template' : 'Set a logo'}
-            </button>
-          )}
-        </div>
       </div>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
