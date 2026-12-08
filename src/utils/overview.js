@@ -17,6 +17,7 @@ const isFresh = (t) => !!cache[t] && Date.now() - cache[t].at < TTL;
 
 export function invalidateOverview() {
   Object.keys(cache).forEach((k) => delete cache[k]);
+  Object.keys(inflight).forEach((k) => delete inflight[k]);
 }
 
 async function fetchOverview(type) {

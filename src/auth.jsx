@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, getToken, setToken } from './api';
+import { invalidateOverview } from './utils/overview';
 
 const AuthCtx = createContext(null);
 export const useAuth = () => useContext(AuthCtx);
@@ -18,16 +19,21 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    const h = () => setUser(null);
+    const h = () => {
+      invalidateOverview();
+      setUser(null);
+    };
     window.addEventListener('auth:logout', h);
     return () => window.removeEventListener('auth:logout', h);
   }, []);
 
   const login = (token, u) => {
+    invalidateOverview();
     setToken(token);
     setUser(u);
   };
   const logout = () => {
+    invalidateOverview();
     setToken(null);
     setUser(null);
   };
