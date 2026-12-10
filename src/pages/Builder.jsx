@@ -56,7 +56,7 @@ function checkQuestions(title, questions, tracked) {
     const q = questions[i];
     if (!q.label.trim()) return `Q${i + 1}: question text is empty`;
     if (CHOICE_TYPES.includes(q.type) && q.options.some((o) => !o.trim())) return `Q${i + 1}: option text is empty`;
-    if (tracked && [...CHOICE_TYPES, 'date', 'time'].includes(q.type)) {
+    if (tracked && !q.notQuestion && [...CHOICE_TYPES, 'date', 'time'].includes(q.type)) {
       if (!q.answer?.length) return `Q${i + 1}: set the correct answer`;
       if (!(q.marks > 0)) return `Q${i + 1}: set the marks`;
     }
@@ -414,6 +414,7 @@ export default function Builder() {
               index={i}
               all={questions}
               tracked={isQuestion && marking !== 'manual'}
+              isQ={isQuestion}
               onChange={(patch) => update(q.id, patch)}
               onDelete={() => setQuestions((list) => list.filter((x) => x.id !== q.id))}
             />

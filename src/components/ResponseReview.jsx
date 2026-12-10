@@ -4,7 +4,7 @@ import Icon from './Icon.jsx';
 
 export default function ResponseReview({ surveyId, response: r, questions, isQ, renderAnswer, onClose, onSaved }) {
   const [marks, setMarks] = useState(() =>
-    Object.fromEntries(questions.map((q) => {
+    Object.fromEntries(questions.filter((q) => !q.notQuestion).map((q) => {
       const m = r.marks?.[q.id];
       return [q.id, { got: m?.got ?? '', max: m?.max ?? 0 }];
     }))
@@ -43,7 +43,7 @@ export default function ResponseReview({ surveyId, response: r, questions, isQ, 
             <strong>{i + 1}. {q.label}</strong>
             <div className="rules-text">{renderAnswer(r.answers[q.id])}</div>
             {isQ && q.answer !== undefined && <span className="muted small-text">Correct answer: {[].concat(q.answer).join(', ')}</span>}
-            {isQ && (
+            {isQ && !q.notQuestion && (
               <div className="row gap wrap">
                 {[['got', 'Marks received'], ['max', 'Question marks']].map(([k, label]) => (
                   <label className="field mark-field" key={k}>

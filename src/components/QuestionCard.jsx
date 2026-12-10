@@ -23,7 +23,7 @@ function defaultVal(src) {
   return '';
 }
 
-export default function QuestionCard({ q, index, all, tracked, onChange, onDelete }) {
+export default function QuestionCard({ q, index, all, isQ, tracked, onChange, onDelete }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: q.id,
   });
@@ -175,7 +175,7 @@ export default function QuestionCard({ q, index, all, tracked, onChange, onDelet
         <div className="q-hint"><Icon name={meta.icon} size={16} />{HINT[q.type]}</div>
       )}
 
-      {tracked && (
+      {tracked && !q.notQuestion && (
         <div className="key-box">
           {CHOICE_TYPES.includes(q.type) ? (
             <div className="row gap wrap">
@@ -227,6 +227,18 @@ export default function QuestionCard({ q, index, all, tracked, onChange, onDelet
           />
           <span>Show only if</span>
         </label>
+
+        {isQ && (
+          <select
+            className="select-sm"
+            value={q.notQuestion ? 'no' : 'yes'}
+            onChange={(e) => onChange({ notQuestion: e.target.value === 'no' || undefined })}
+            aria-label="Item type"
+          >
+            <option value="yes">Question</option>
+            <option value="no">Not Question</option>
+          </select>
+        )}
 
         {imgs.length < MAX_IMAGES && (
           <label className="btn sm">
