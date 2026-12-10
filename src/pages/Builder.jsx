@@ -50,12 +50,16 @@ function sanitize(list) {
   });
 }
 
-function checkQuestions(title, questions) {
+function checkQuestions(title, questions, tracked) {
   if (!title.trim()) return 'Title is required';
   for (let i = 0; i < questions.length; i++) {
     const q = questions[i];
     if (!q.label.trim()) return `Q${i + 1}: question text is empty`;
     if (CHOICE_TYPES.includes(q.type) && q.options.some((o) => !o.trim())) return `Q${i + 1}: option text is empty`;
+    if (tracked && [...CHOICE_TYPES, 'date', 'time'].includes(q.type)) {
+      if (!q.answer?.length) return `Q${i + 1}: set the correct answer`;
+      if (!(q.marks > 0)) return `Q${i + 1}: set the marks`;
+    }
     if (q.condition) {
       const c = q.condition;
       if ((c.equals ?? c.notEquals ?? '') === '') return `Q${i + 1}: set the condition value`;
@@ -88,6 +92,7 @@ export default function Builder() {
   const [deadlineOn, setDeadlineOn] = useState(false);
   const [deadlineAt, setDeadlineAt] = useState('');
   const [grace, setGrace] = useState(0);
+  const [marking, setMarking] = useState('manual');
 
   const setQuestions = (fn) =>
     setQuestionsRaw((prev) => sanitize(typeof fn === 'function' ? fn(prev) : fn));
@@ -114,6 +119,7 @@ export default function Builder() {
         setDeadlineOn(!!s.deadline);
         setDeadlineAt(s.deadline ? toLocalInput(s.deadline) : '');
         setGrace(s.graceMinutes || 0);
+        setMarking(s.marking || 'manual');
       })
       .catch((e) => setMsg({ type: 'error', text: e.message }))
       .finally(() => setLoading(false));
@@ -133,7 +139,7 @@ export default function Builder() {
 
   // returns saved survey, or null on failure
   async function save({ goToEdit = true } = {}) {
-    const problem = checkQuestions(title, questions);
+    const problem = checkQuestions(title, questions, isQuestion && marking !== 'manual');
     if (problem) {
       setMsg({ type: 'error', text: problem });
       return null;
@@ -148,6 +154,7 @@ export default function Builder() {
     }
     const payload = {
       title, description, questions, theme,
+      ...(isQuestion && { marking }),
       rules: rulesOn ? rules.trim() : null,
       deadline: deadlineOn ? new Date(deadlineAt).toISOString() : null,
       graceMinutes: deadlineOn && isQuestion ? grace : 0,
@@ -382,6 +389,22 @@ export default function Builder() {
         )}
       </div>
 
+      {isQuestion && (
+        <div className="panel stack">
+          <div className="panel-title">Marking</div>
+          <select value={marking} onChange={(e) => setMarking(e.target.value)} aria-label="Marking">
+            <option value="manual">Manual Marking</option>
+            <option value="reveal">Track Marks and Reveal</option>
+            <option value="hidden">Track Marks and Do Not Reveal</option>
+          </select>
+          <span className="muted small-text">
+            {marking === 'manual' ? 'You give marks after checking each response.'
+              : marking === 'reveal' ? 'Marks are counted automatically. Respondents see their total after submitting.'
+              : 'Marks are counted automatically. Only you can see them.'}
+          </span>
+        </div>
+      )}
+
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={questions.map((q) => q.id)} strategy={verticalListSortingStrategy}>
           {questions.map((q, i) => (
@@ -390,6 +413,7 @@ export default function Builder() {
               q={q}
               index={i}
               all={questions}
+              tracked={isQuestion && marking !== 'manual'}
               onChange={(patch) => update(q.id, patch)}
               onDelete={() => setQuestions((list) => list.filter((x) => x.id !== q.id))}
             />
@@ -407,7 +431,7 @@ export default function Builder() {
       <div className="panel stack">
         <div className="panel-title">Add a question</div>
         <div className="add-grid">
-          {ADD_TYPES.map((t) => (
+          {ADD_TYPES.filter((t) => !isQuestion || !['rating', 'scale'].includes(t.type)).map((t) => (
             <button key={t.type} className="add-tile" onClick={() => setQuestions((l) => [...l, newQuestion(t.type)])}>
               <span className="tile-icon"><Icon name={t.icon} size={20} /></span>
               <strong>{t.title}</strong>

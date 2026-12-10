@@ -22,6 +22,7 @@ export default function PublicSurvey() {
   const tr = (s) => word(survey.isQuestion, s);
   const [done, setDone] = useState(false);
   const [lateSec, setLateSec] = useState(0);
+  const [score, setScore] = useState(null);
   const [offset, setOffset] = useState(0); // server time minus device time
   const [now, setNow] = useState(Date.now());
   const [closedByServer, setClosedByServer] = useState(false);
@@ -83,6 +84,7 @@ export default function PublicSurvey() {
     try {
       const r = await api.post(`/public/surveys/${slug}/submit`, { answers: payload }, { auth: false });
       setLateSec(r?.lateSeconds || 0);
+      setScore(r?.score || null);
       setDone(true);
     } catch (err) {
       if (err.code === 'SURVEY_CLOSED') {
@@ -113,6 +115,7 @@ export default function PublicSurvey() {
         <div className="panel done">
           <span className="done-mark"><Icon name="check" size={30} /></span>
           <h2 className="h2">Thank you</h2>
+          {score && <p className="h2">Your marks: {score.got} / {score.total}</p>}
           <p className="muted">
             Your response has been recorded
             {lateSec > 0 && <strong> ({fmtLate(lateSec)} late)</strong>}

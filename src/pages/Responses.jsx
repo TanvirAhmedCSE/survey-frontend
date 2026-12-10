@@ -5,6 +5,7 @@ import { api } from '../api';
 import Icon from '../components/Icon.jsx';
 import { invalidateOverview } from '../utils/overview';
 import { fmtDateTime, fmtLate } from '../utils/deadline';
+import ResponseReview from '../components/ResponseReview.jsx';
 import { useMode } from '../mode.jsx';
 
 const TICK = { fill: '#656b67', fontSize: 12 };
@@ -20,6 +21,16 @@ function Answer({ v }) {
       )
     );
   return v;
+}
+
+function score(marks) {
+  const t = { right: 0, wrong: 0, got: 0, total: 0 };
+  Object.values(marks || {}).forEach((m) => {
+    t.total += m.max;
+    t.got += m.got ?? 0;
+    if (m.max > 0 && m.got !== null) m.got >= m.max ? t.right++ : t.wrong++;
+  });
+  return t;
 }
 
 function Chart({ data }) {
@@ -46,6 +57,7 @@ export default function Responses() {
   const [stats, setStats] = useState(null);
   const [tab, setTab] = useState('summary');
   const [error, setError] = useState('');
+  const [openId, setOpenId] = useState(null);
 
   const load = useCallback(
     () => Promise.all([api.get(`/surveys/${id}/responses`), api.get(`/surveys/${id}/analytics`)])
@@ -170,6 +182,7 @@ export default function Responses() {
                 <th>Deadline</th>
                 {isQ && <th>Extra Minute(s)</th>}
                 {questions.map((q) => <th key={q.id}>{q.label}</th>)}
+                {isQ && ['Right Answers', 'Wrong Answers', 'Tracked Marks', 'Total Marks'].map((h) => <th key={h}>{h}</th>)}
                 <th></th>
               </tr>
             </thead>
@@ -177,7 +190,7 @@ export default function Responses() {
               {data.responses.map((r) => {
                 const lateSec = r.lateSeconds ?? (r.lateMinutes ? r.lateMinutes * 60 : 0);
                 return (
-                  <tr key={r.id}>
+                  <tr key={r.id} className="tap-row" tabIndex={0} onClick={() => setOpenId(r.id)} onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && setOpenId(r.id)}>
                     <td className="cell-muted">
                       {new Date(r.submittedAt).toLocaleString()}
                       {isQ && lateSec > 0 && (
@@ -187,7 +200,8 @@ export default function Responses() {
                     <td className="cell-muted">{r.deadlineAt ? fmtDateTime(r.deadlineAt) : '-'}</td>
                     {isQ && <td className="cell-muted">{r.graceMinutes > 0 ? `${r.graceMinutes} min` : '-'}</td>}
                     {questions.map((q) => <td key={q.id}><Answer v={r.answers[q.id]} /></td>)}
-                    <td>
+                    {isQ && Object.entries(score(r.marks)).map(([k, v]) => <td key={k}>{v}</td>)}
+                    <td onClick={(e) => e.stopPropagation()}>
                       <button className="btn danger sm" onClick={() => removeResponse(r.id)}>
                         <Icon name="trash" size={14} />
                         Delete
@@ -199,6 +213,18 @@ export default function Responses() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {openId && (
+        <ResponseReview
+          surveyId={id}
+          response={data.responses.find((r) => r.id === openId)}
+          questions={questions}
+          isQ={isQ}
+          renderAnswer={(v) => <Answer v={v} />}
+          onClose={() => setOpenId(null)}
+          onSaved={load}
+        />
       )}
     </>
   );

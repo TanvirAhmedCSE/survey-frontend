@@ -23,7 +23,7 @@ function defaultVal(src) {
   return '';
 }
 
-export default function QuestionCard({ q, index, all, onChange, onDelete }) {
+export default function QuestionCard({ q, index, all, tracked, onChange, onDelete }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: q.id,
   });
@@ -48,8 +48,14 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
 
   const setCond = (questionId, operator, value) =>
     onChange({ condition: { questionId, [operator]: value } });
+  const key = [].concat(q.answer ?? []);
+  // keep the correct answer in step when an option is renamed or removed
+  const remap = (from, to) =>
+    Array.isArray(q.answer) ? q.answer.flatMap((a) => (a === from ? to ?? [] : a)) : q.answer === from ? to : q.answer;
   const setOption = (i, v) =>
-    onChange({ options: q.options.map((o, idx) => (idx === i ? v : o)) });
+    onChange({ options: q.options.map((o, idx) => (idx === i ? v : o)), answer: remap(q.options[i], v) });
+  const toggleKey = (o) =>
+    onChange({ answer: q.type !== 'checkbox' ? o : key.includes(o) ? key.filter((x) => x !== o) : [...key, o] });
   const setScale = (patch) => onChange({ scale: { ...sc, ...patch } });
 
   async function pickImage(e) {
@@ -121,7 +127,7 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
               <button
                 className="btn ghost sm icon-only"
                 disabled={q.options.length <= 2}
-                onClick={() => onChange({ options: q.options.filter((_, idx) => idx !== i) })}
+                onClick={() => onChange({ options: q.options.filter((_, idx) => idx !== i), answer: remap(o) })}
                 aria-label="Remove option"
                 title="Remove option"
               >
@@ -167,6 +173,35 @@ export default function QuestionCard({ q, index, all, onChange, onDelete }) {
 
       {HINT[q.type] && (
         <div className="q-hint"><Icon name={meta.icon} size={16} />{HINT[q.type]}</div>
+      )}
+
+      {tracked && (
+        <div className="key-box">
+          {CHOICE_TYPES.includes(q.type) ? (
+            <div className="row gap wrap">
+              <strong>Correct answer</strong>
+              {q.options.map((o, i) => (
+                <label className="check" key={i}>
+                  <input type={q.type === 'checkbox' ? 'checkbox' : 'radio'} checked={key.includes(o)} onChange={() => toggleKey(o)} />
+                  <span>{o}</span>
+                </label>
+              ))}
+            </div>
+          ) : q.type !== 'file' && (
+            <label className="field">
+              Correct answer{['text', 'paragraph'].includes(q.type) ? ' (optional)' : ''}
+              <input
+                type={['date', 'time'].includes(q.type) ? q.type : 'text'}
+                value={q.answer || ''}
+                onChange={(e) => onChange({ answer: e.target.value || undefined })}
+              />
+            </label>
+          )}
+          <label className="field">
+            Marks
+            <input type="number" min="0" max="1000" step="0.5" value={q.marks ?? ''} onChange={(e) => onChange({ marks: e.target.value === '' ? undefined : Number(e.target.value) })} />
+          </label>
+        </div>
       )}
 
       <div className="q-foot">
