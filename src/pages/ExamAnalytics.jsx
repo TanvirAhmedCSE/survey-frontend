@@ -47,12 +47,19 @@ export default function ExamAnalytics() {
       .filter((x) => x.n > 0);
     const hardest = new Set([...perQ].sort((x, y) => x.rightRate - y.rightRate).slice(0, 3).filter((x) => x.rightRate < 1).map((x) => x.q.id));
 
-    const idQs = qs.filter((q) => q.notQuestion);
-    const who = (r, i) =>
-      idQs.map((q) => r.answers?.[q.id])
-        .filter((v) => v !== undefined && v !== '' && v !== null)
-        .map((v) => (Array.isArray(v) ? v.map((f) => f.name || f).join(', ') : String(v)))
-        .slice(0, 2).join(' · ') || `Response ${i + 1}`;
+    const infoQs = qs.filter((q) => q.notQuestion);
+    const nameQs = infoQs.filter((q) => q.role === 'name');
+    const idQs = infoQs.filter((q) => q.role === 'id');
+    const otherQs = infoQs.filter((q) => !q.role); // old forms: plain "Not Question"
+    const show = (v) =>
+      v === undefined || v === null || v === '' ? ''
+        : Array.isArray(v) ? v.map((f) => f.name || f).join(', ') : String(v);
+    const who = (r, i) => {
+      const pick = (list) => list.map((q) => show(r.answers?.[q.id])).filter(Boolean);
+      let parts = [...pick(nameQs), ...pick(idQs)]; // Name · ID
+      if (!parts.length) parts = pick(otherQs).slice(0, 2);
+      return parts.join(' · ') || `Response ${i + 1}`;
+    };
     const merit = [...done]
       .map((x, i) => ({ ...x, name: who(x.r, i) }))
       .sort((x, y) => y.s.final - x.s.final)

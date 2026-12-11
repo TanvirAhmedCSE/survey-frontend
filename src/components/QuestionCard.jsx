@@ -231,12 +231,20 @@ export default function QuestionCard({ q, index, all, isQ, tracked, onChange, on
         {isQ && (
           <select
             className="select-sm"
-            value={q.notQuestion ? 'no' : 'yes'}
-            onChange={(e) => onChange({ notQuestion: e.target.value === 'no' || undefined })}
+            value={q.notQuestion ? q.role || 'no' : 'yes'}
+            onChange={(e) => {
+              const v = e.target.value;
+              onChange({
+                notQuestion: v === 'yes' ? undefined : true,
+                role: v === 'name' || v === 'id' ? v : undefined,
+              });
+            }}
             aria-label="Item type"
           >
             <option value="yes">Question</option>
             <option value="no">Not Question</option>
+            <option value="name">Name</option>
+            <option value="id">ID</option>
           </select>
         )}
 
