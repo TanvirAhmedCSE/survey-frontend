@@ -213,7 +213,7 @@ export default function PublicSurvey() {
           {shown.length > 0 && (
             <div className="progress-wrap">
               <div className="progress-text">
-                <span>{answered} of {shown.length} answered</span>
+                <span>{answered} of {shown.length} form completed</span>
                 <span>{pct}%</span>
               </div>
               <div className="progress"><span style={{ width: `${pct}%` }} /></div>
