@@ -68,6 +68,7 @@ export default function Responses() {
   const [tab, setTab] = useState('summary');
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState(null);
+  const [sort, setSort] = useState('latest');
 
   const load = useCallback(
     () => Promise.all([api.get(`/surveys/${id}/responses`), api.get(`/surveys/${id}/analytics`)])
@@ -100,6 +101,13 @@ export default function Responses() {
 
   const questions = data.survey.questions;
   const isQ = !!data.survey.isQuestion;
+  const finalOf = (r) => score(r.marks, questions, r).final;
+  const sorted = [...data.responses].sort((a, b) => {
+    if (sort === 'high') return finalOf(b) - finalOf(a);
+    if (sort === 'low') return finalOf(a) - finalOf(b);
+    const diff = new Date(b.submittedAt) - new Date(a.submittedAt);
+    return sort === 'oldest' ? -diff : diff;
+  });
 
   return (
     <>
@@ -116,7 +124,7 @@ export default function Responses() {
         <button
           className="btn primary"
           disabled={data.total === 0}
-          onClick={() => api.download(`/surveys/${id}/responses/export`, 'responses.csv')}
+          onClick={() => api.download(`/surveys/${id}/responses/export?sort=${sort}`, 'responses.csv')}
         >
           <Icon name="download" size={18} />
           Download CSV
@@ -184,6 +192,18 @@ export default function Responses() {
         ))}
 
       {data.total > 0 && tab === 'table' && (
+        <div className="row gap" style={{ justifyContent: 'flex-end', marginBottom: '.75rem' }}>
+          <strong className="small-text">Sort by</strong>
+          <select className="select-sm" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort by">
+            {isQ && <option value="high">Highest to Lowest Marks</option>}
+            {isQ && <option value="low">Lowest to Highest Marks</option>}
+            <option value="latest">Latest Submission</option>
+            <option value="oldest">Oldest Submission</option>
+          </select>
+        </div>
+      )}
+
+      {data.total > 0 && tab === 'table' && (
         <div className="panel table-wrap">
           <table>
             <thead>
@@ -192,12 +212,12 @@ export default function Responses() {
                 <th>Deadline</th>
                 {isQ && <th>Extra Minute(s)</th>}
                 {questions.map((q) => <th key={q.id}>{q.label}</th>)}
-                {isQ && ['Right Answers', 'Partially Right Answers', 'Wrong Answers', 'Tracked Marks', 'Deducted Marks', 'Final Marks', 'Total Marks'].map((h) => <th key={h}>{h}</th>)}
+                {isQ && ['Right Answers', 'Partially Right Answers', 'Wrong Answers', 'Tracked Marks', 'Deducted Marks', 'Final Marks', 'Out of'].map((h) => <th key={h}>{h}</th>)}
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {data.responses.map((r) => {
+              {sorted.map((r) => {
                 const lateSec = r.lateSeconds ?? (r.lateMinutes ? r.lateMinutes * 60 : 0);
                 return (
                   <tr key={r.id} className="tap-row" tabIndex={0} onClick={() => setOpenId(r.id)} onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && setOpenId(r.id)}>
