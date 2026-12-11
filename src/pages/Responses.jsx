@@ -43,6 +43,20 @@ function score(marks, questions, late) {
   return t;
 }
 
+// shortens text for the table only; `last` is the last index shown
+function cut(s, last) {
+  const chars = Array.from(String(s));
+  return chars.length > last + 1 ? `${chars.slice(0, last + 1).join('')}...` : String(s);
+}
+
+function TableAnswer({ v }) {
+  if (v === undefined || v === null || v === '') return '-';
+  if (Array.isArray(v) && typeof v[0] === 'object') {
+    return <Answer v={v.map((f) => ({ ...f, name: cut(f.name || 'File', 40) }))} />;
+  }
+  return cut(Array.isArray(v) ? v.join(', ') : v, 40);
+}
+
 function Chart({ data }) {
   return (
     <ResponsiveContainer width="100%" height={230}>
@@ -211,7 +225,7 @@ export default function Responses() {
                 <th>Submitted</th>
                 <th>Deadline</th>
                 {isQ && <th>Extra Minute(s)</th>}
-                {questions.map((q) => <th key={q.id}>{q.label}</th>)}
+                {questions.map((q) => <th key={q.id} title={q.label}>{cut(q.label, 30)}</th>)}
                 {isQ && ['Right Answers', 'Partially Right Answers', 'Wrong Answers', 'Tracked Marks', 'Deducted Marks', 'Final Marks', 'Out of'].map((h) => <th key={h}>{h}</th>)}
                 <th></th>
               </tr>
@@ -229,7 +243,7 @@ export default function Responses() {
                     </td>
                     <td className="cell-muted">{r.deadlineAt ? fmtDateTime(r.deadlineAt) : '-'}</td>
                     {isQ && <td className="cell-muted">{r.graceMinutes > 0 ? `${r.graceMinutes} min` : '-'}</td>}
-                    {questions.map((q) => <td key={q.id}><Answer v={r.answers[q.id]} /></td>)}
+                    {questions.map((q) => <td key={q.id}><TableAnswer v={r.answers[q.id]} /></td>)}
                     {isQ && Object.entries(score(r.marks, questions, r)).map(([k, v]) => (
                       <td key={k}>{k === 'deducted' || k === 'final' ? v.toFixed(2) : v}</td>
                     ))}
