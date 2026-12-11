@@ -30,13 +30,11 @@ export function score(marks, questions, late = {}) {
   return t;
 }
 
-// Not checked yet (no backend change):
-// - any mark is null (tracked exam, text answer waiting for teacher), or
-// - manual marking and no question has marks set yet (submit saves {got:0,max:0})
+// Waiting to be checked: Manual and "Track Marks, Do Not Reveal" exams, until the
+// teacher taps "Mark as Checked". "Track Marks and Reveal" is auto-marked, never waits.
 export function isPending(r, marking) {
-  const m = Object.values(r.marks || {});
-  if (m.some((x) => x.got === null)) return true;
-  return marking === 'manual' && !m.some((x) => x.max > 0);
+  if (marking === 'reveal') return false;
+  return !r.checked;
 }
 
 export function examStatus(e, now = Date.now()) {
@@ -66,6 +64,11 @@ export function examStats(e) {
     high: finals.length ? Math.max(...finals) : null,
     low: finals.length ? Math.min(...finals) : null,
   };
+}
+
+export function invalidateExams() {
+  cache = null;
+  inflight = null;
 }
 
 async function fetchExams() {

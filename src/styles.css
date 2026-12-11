@@ -755,3 +755,5 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .legend { display: flex; gap: 1rem; font-size: .8rem; color: var(--muted); }
 .legend i { display: inline-block; width: 10px; height: 10px; margin-right: .35rem; border-radius: 2px; }
 .tag-hard { margin-left: .5rem; padding: .05rem .45rem; border-radius: 4px; background: var(--bad); color: #fff; font-size: .7rem; font-weight: 700; }
+
+input[readonly] { background: var(--soft); color: var(--ink-soft); cursor: not-allowed; }

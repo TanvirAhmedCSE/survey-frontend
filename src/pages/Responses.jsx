@@ -267,6 +267,7 @@ export default function Responses() {
           response={data.responses.find((r) => r.id === openId)}
           questions={questions}
           isQ={isQ}
+          marking={data.survey.marking}
           renderAnswer={(v) => <Answer v={v} />}
           onClose={() => setOpenId(null)}
           onSaved={load}

@@ -103,7 +103,7 @@ export default function ExamDashboard() {
             <div className="rrow" key={e.id}>
               <div className="grow">
                 <span className="rr-title" style={{ cursor: 'default' }}>{e.title}</span>
-                <div className="rr-meta">{k.marking === 'manual' ? 'Manual marking' : 'Some answers need marks'}</div>
+                <div className="rr-meta">{k.marking === 'manual' ? 'Manual marking' : 'Track marks, not revealed'}</div>
               </div>
               <div className="rr-count"><strong>{k.pending}</strong><span>To check</span></div>
               <Link to={`/surveys/${e.id}/responses`} className="btn view sm">Check<Icon name="arrowRight" size={14} /></Link>
