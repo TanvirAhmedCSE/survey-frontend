@@ -737,3 +737,21 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .review-back { position: fixed; inset: 0; z-index: 50; overflow-y: auto; padding: 1rem; background: rgba(28, 30, 29, .55); }
 .review { max-width: 720px; margin: 0 auto; padding: 1.25rem; border-radius: var(--radius); background: var(--canvas); display: flex; flex-direction: column; gap: .75rem; }
 .review .panel { margin: 0; }
+
+/* Exam dashboard / analytics */
+.ex-scroll { overflow-x: auto; }
+.ex-row { display: grid; grid-template-columns: minmax(180px, 2.2fr) repeat(3, minmax(80px, 1fr)) auto; gap: 1rem; align-items: center; min-width: 640px; padding: .8rem 1.25rem; border-bottom: 1px solid var(--line); }
+.ex-row:last-child { border-bottom: 0; }
+.ex-row.merit { grid-template-columns: 2.5rem minmax(160px, 2fr) 110px 70px 70px; min-width: 520px; }
+.ex-head { padding-top: .6rem; padding-bottom: .6rem; background: var(--soft); color: var(--ink-soft); font-size: .8rem; font-weight: 700; }
+.qa-row { display: grid; grid-template-columns: 2rem minmax(0, 1.4fr) minmax(120px, 2fr) 3.5rem; gap: .9rem; align-items: center; padding: .7rem 1.25rem; border-bottom: 1px solid var(--line); }
+.qa-row:last-child { border-bottom: 0; }
+.sbar { display: flex; height: 10px; overflow: hidden; border-radius: 3px; background: var(--soft); }
+.sbar i, .legend i { display: block; }
+.sbar i { height: 100%; }
+.r { background: var(--brand); }
+.p { background: var(--star); }
+.w { background: var(--bad); }
+.legend { display: flex; gap: 1rem; font-size: .8rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: .35rem; border-radius: 2px; }
+.tag-hard { margin-left: .5rem; padding: .05rem .45rem; border-radius: 4px; background: var(--bad); color: #fff; font-size: .7rem; font-weight: 700; }

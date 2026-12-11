@@ -5,6 +5,7 @@ import { useMode } from '../mode.jsx';
 import Icon from '../components/Icon.jsx';
 import Kpi from '../components/Kpi.jsx';
 import ResponsesChart from '../components/ResponsesChart.jsx';
+import ExamDashboard from './ExamDashboard.jsx';
 import {
   collectTimes, dailySeries, fmtDate, periodCounts, sum,
   trend, trendLabel, useOverview, weeklySeries,
@@ -12,7 +13,7 @@ import {
 
 const DAY = 86400000;
 
-export default function Dashboard() {
+function SurveyDashboard() {
   const { user } = useAuth();
   const { mode, tr } = useMode();
   const { loading, error, data, reload } = useOverview(mode);
@@ -209,4 +210,9 @@ export default function Dashboard() {
       </section>
     </>
   );
+}
+
+export default function Dashboard() {
+  const { mode } = useMode();
+  return mode === 'question' ? <ExamDashboard /> : <SurveyDashboard />;
 }

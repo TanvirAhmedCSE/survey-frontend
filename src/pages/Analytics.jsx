@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import Icon from '../components/Icon.jsx';
 import Kpi from '../components/Kpi.jsx';
 import ResponsesChart from '../components/ResponsesChart.jsx';
+import ExamAnalytics from './ExamAnalytics.jsx';
 import {
   collectTimes, dailySeries, fmtDate, periodCounts, sum, trend, trendLabel,
   useOverview, weekdaySeries,
@@ -12,7 +13,7 @@ import {
 
 const TICK = { fill: '#656b67', fontSize: 12 };
 
-export default function Analytics() {
+function SurveyAnalytics() {
   const { mode, tr } = useMode();
   const { loading, error, data, reload } = useOverview(mode);
   const [range, setRange] = useState(30);
@@ -177,4 +178,9 @@ export default function Analytics() {
       </section>
     </>
   );
+}
+
+export default function Analytics() {
+  const { mode } = useMode();
+  return mode === 'question' ? <ExamAnalytics /> : <SurveyAnalytics />;
 }
