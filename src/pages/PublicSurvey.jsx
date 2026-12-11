@@ -19,13 +19,14 @@ export default function PublicSurvey() {
   const [serverErrors, setServerErrors] = useState([]);
   const [missing, setMissing] = useState([]);
   const [busy, setBusy] = useState(false);
-  const tr = (s) => word(survey.isQuestion, s);
+  const tr = (s) => word(survey?.isQuestion, s);
   const [done, setDone] = useState(false);
   const [lateSec, setLateSec] = useState(0);
   const [score, setScore] = useState(null);
   const [offset, setOffset] = useState(0); // server time minus device time
   const [now, setNow] = useState(Date.now());
   const [closedByServer, setClosedByServer] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     api
@@ -35,14 +36,19 @@ export default function PublicSurvey() {
         setSurvey(s);
       })
       .catch((e) => setError(e.message));
-  }, [slug]);
+  }, [slug, reload]);
 
-  // tick every second only when the survey has a deadline
+  // tick every second when there is a deadline or a pending start time
   useEffect(() => {
-    if (!survey?.deadline) return;
+    if (!survey?.deadline && !survey?.notStarted) return;
     const h = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(h);
   }, [survey]);
+
+  const waitMs = survey?.notStarted ? new Date(survey.startAt).getTime() - (now + offset) : null;
+  useEffect(() => {
+    if (waitMs !== null && waitMs <= 0) setReload((n) => n + 1); // open automatically
+  }, [waitMs]);
 
   const visible = useMemo(
     () => (survey ? computeVisible(survey.questions, answers) : {}),
@@ -91,6 +97,10 @@ export default function PublicSurvey() {
         setClosedByServer(true);
         return;
       }
+      if (err.code === 'SURVEY_NOT_STARTED') {
+        setReload((n) => n + 1);
+        return;
+      }
       setServerErrors(err.errors || [err.message]);
     } finally {
       setBusy(false);
@@ -115,12 +125,31 @@ export default function PublicSurvey() {
         <div className="panel done">
           <span className="done-mark"><Icon name="check" size={30} /></span>
           <h2 className="h2">Thank you</h2>
-          {score && <p className="h2">Your marks: {score.got} / {score.total}</p>}
+          {score && <p className="h2">Your marks: {score.final} / {score.total}</p>}
+          {score?.deducted > 0 && <p className="muted">{score.deducted.toFixed(2)} marks deducted for late submission.</p>}
           <p className="muted">
             Your response has been recorded
             {lateSec > 0 && <strong> ({fmtLate(lateSec)} late)</strong>}
             . You can close this page.
           </p>
+        </div>
+      </div>
+    );
+
+  if (survey.notStarted)
+    return (
+      <div className="public">
+        <div className="empty bordered">
+          <span className="empty-icon"><Icon name="clock" size={26} /></span>
+          <h3>{survey.title}</h3>
+          <p>Starts at: <strong>{fmtDateTime(survey.startAt)}</strong></p>
+          {survey.deadline && (
+            <p>
+              Deadline: <strong>{fmtDateTime(survey.deadline)}</strong>
+              {survey.graceMinutes > 0 && ` (+${survey.graceMinutes} min extra time)`}
+            </p>
+          )}
+          <p>Opens in <strong>{fmtCountdown(Math.max(0, waitMs))}</strong></p>
         </div>
       </div>
     );

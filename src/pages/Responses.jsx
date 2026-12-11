@@ -23,9 +23,9 @@ function Answer({ v }) {
   return v;
 }
 
-function score(marks, questions) {
+function score(marks, questions, late) {
   const skip = new Set(questions.filter((q) => q.notQuestion).map((q) => q.id));
-  const t = { right: 0, partial: 0, wrong: 0, got: 0, total: 0 };
+  const t = { right: 0, partial: 0, wrong: 0, got: 0, deducted: 0, final: 0, total: 0 }; // order = column order
   Object.entries(marks || {}).forEach(([id, m]) => {
     if (skip.has(id)) return;
     t.total += m.max;
@@ -36,6 +36,10 @@ function score(marks, questions) {
       else t.wrong++;
     }
   });
+  const round2 = (n) => Math.round(n * 100) / 100;
+  const mins = late.lateSeconds ? Math.ceil(late.lateSeconds / 60) : late.lateMinutes ?? 0;
+  t.deducted = round2(Math.min(t.got, (t.got * (late.lateDeductPct ?? 0) * mins) / 100));
+  t.final = round2(t.got - t.deducted);
   return t;
 }
 
@@ -68,7 +72,7 @@ export default function Responses() {
   const load = useCallback(
     () => Promise.all([api.get(`/surveys/${id}/responses`), api.get(`/surveys/${id}/analytics`)])
       .then(([r, a]) => {
-        setMode(r.survey.isQuestion ? 'question' : 'survey'); 
+        setMode(r.survey.isQuestion ? 'question' : 'survey');
         setData(r);
         setStats(a);
       }).catch((e) => setError(e.message)),
@@ -188,7 +192,7 @@ export default function Responses() {
                 <th>Deadline</th>
                 {isQ && <th>Extra Minute(s)</th>}
                 {questions.map((q) => <th key={q.id}>{q.label}</th>)}
-                {isQ && ['Right Answers', 'Partially Right Answers', 'Wrong Answers', 'Tracked Marks', 'Total Marks'].map((h) => <th key={h}>{h}</th>)}
+                {isQ && ['Right Answers', 'Partially Right Answers', 'Wrong Answers', 'Tracked Marks', 'Deducted Marks', 'Final Marks', 'Total Marks'].map((h) => <th key={h}>{h}</th>)}
                 <th></th>
               </tr>
             </thead>
@@ -206,7 +210,9 @@ export default function Responses() {
                     <td className="cell-muted">{r.deadlineAt ? fmtDateTime(r.deadlineAt) : '-'}</td>
                     {isQ && <td className="cell-muted">{r.graceMinutes > 0 ? `${r.graceMinutes} min` : '-'}</td>}
                     {questions.map((q) => <td key={q.id}><Answer v={r.answers[q.id]} /></td>)}
-                    {isQ && Object.entries(score(r.marks, questions)).map(([k, v]) => <td key={k}>{v}</td>)}
+                    {isQ && Object.entries(score(r.marks, questions, r)).map(([k, v]) => (
+                      <td key={k}>{k === 'deducted' || k === 'final' ? v.toFixed(2) : v}</td>
+                    ))}
                     <td onClick={(e) => e.stopPropagation()}>
                       <button className="btn danger sm" onClick={() => removeResponse(r.id)}>
                         <Icon name="trash" size={14} />

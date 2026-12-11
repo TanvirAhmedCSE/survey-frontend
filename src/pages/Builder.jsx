@@ -93,6 +93,9 @@ export default function Builder() {
   const [deadlineAt, setDeadlineAt] = useState('');
   const [grace, setGrace] = useState(0);
   const [marking, setMarking] = useState('manual');
+  const [startOn, setStartOn] = useState(false);
+  const [startAt, setStartAt] = useState('');
+  const [deductPct, setDeductPct] = useState('');
 
   const setQuestions = (fn) =>
     setQuestionsRaw((prev) => sanitize(typeof fn === 'function' ? fn(prev) : fn));
@@ -120,6 +123,9 @@ export default function Builder() {
         setDeadlineAt(s.deadline ? toLocalInput(s.deadline) : '');
         setGrace(s.graceMinutes || 0);
         setMarking(s.marking || 'manual');
+        setStartOn(!!s.startAt);
+        setStartAt(s.startAt ? toLocalInput(s.startAt) : '');
+        setDeductPct(s.lateDeductPct ? String(s.lateDeductPct) : '');
       })
       .catch((e) => setMsg({ type: 'error', text: e.message }))
       .finally(() => setLoading(false));
@@ -152,12 +158,22 @@ export default function Builder() {
       setMsg({ type: 'error', text: 'Write the rules, or turn them off' });
       return null;
     }
+    if (startOn && !startAt) {
+      setMsg({ type: 'error', text: 'Pick the start date and time' });
+      return null;
+    }
+    if (startOn && deadlineOn && new Date(startAt) >= new Date(deadlineAt)) {
+      setMsg({ type: 'error', text: 'Start time must be before the deadline' });
+      return null;
+    }
     const payload = {
       title, description, questions, theme,
       ...(isQuestion && { marking }),
       rules: rulesOn ? rules.trim() : null,
       deadline: deadlineOn ? new Date(deadlineAt).toISOString() : null,
       graceMinutes: deadlineOn && isQuestion ? grace : 0,
+      startAt: startOn ? new Date(startAt).toISOString() : null,
+      lateDeductPct: isQuestion && deadlineOn && grace > 0 ? Number(deductPct) || 0 : 0,
     };
     try {
       const sid = id || createdId;
@@ -331,6 +347,17 @@ export default function Builder() {
       </div>
 
       <div className="panel stack">
+        <div className="panel-title">Start at<small>Optional. The form opens at this time.</small></div>
+        <label className="check">
+          <input type="checkbox" checked={startOn} onChange={(e) => setStartOn(e.target.checked)} />
+          <span>Set a start time</span>
+        </label>
+        {startOn && (
+          <input type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} style={{ width: 'auto' }} aria-label="Start date and time" />
+        )}
+      </div>
+
+      <div className="panel stack">
         <div className="panel-title">
           Deadline<small>Optional. Responses are blocked after this time.</small>
         </div>
@@ -357,6 +384,12 @@ export default function Builder() {
                 </select>
               )}
             </div>
+            {isQuestion && grace > 0 && (
+              <label className="field mark-field">
+                % marks deduction per extra minute
+                <input type="number" min="0" max="100" step="any" placeholder="0" value={deductPct} onChange={(e) => setDeductPct(e.target.value)} />
+              </label>
+            )}
             <span className="muted small-text">
               {grace > 0
                 ? tr(`After the deadline the form stays open for ${grace} more minute${grace > 1 ? 's' : ''}. Responses sent in that time are marked as late. After that the survey is closed.`)
