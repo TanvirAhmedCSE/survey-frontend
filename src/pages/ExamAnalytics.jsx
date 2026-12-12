@@ -150,7 +150,7 @@ export default function ExamAnalytics() {
                   <p>This exam has no deadline.</p>
                 ) : (
                   <>
-                    <div><div className="ins-big flat">{a.late.length} <span className="muted small-text">of {k.done.length}</span></div><p>Students submitted late</p></div>
+                    <div><div className="ins-big flat">{a.late.length} <span className="muted small-text">of {k.done.length}</span></div><p>Participants submitted late</p></div>
                     <div className="ins-avg"><Icon name="clock" size={18} /><div><strong>{a.lateDeducted.toFixed(2)}</strong><p>Total marks deducted</p></div></div>
                   </>
                 )}
@@ -186,7 +186,7 @@ export default function ExamAnalytics() {
           <section className="card2 spaced">
             <div className="card2-head"><h2 className="card2-title">Merit list</h2><span className="muted small-text">Top {a.merit.length} by final marks</span></div>
             <div className="ex-scroll">
-              <div className="ex-row merit ex-head"><span>#</span><span>Student</span><span>Final marks</span><span>%</span><span>Late</span></div>
+              <div className="ex-row merit ex-head"><span>#</span><span>Participant</span><span>Final marks</span><span>%</span><span>Late</span></div>
               {a.merit.map((x, i) => (
                 <div className="ex-row merit" key={x.r.id}>
                   <span className={`rank r${i + 1}`}>{i + 1}</span>
