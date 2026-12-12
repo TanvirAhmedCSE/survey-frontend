@@ -100,7 +100,7 @@ export default function AuthPage({ mode }) {
           {!isReg && (
             <a
               className="btn demo block"
-              href="https://player.cloudinary.com/embed/?cloud_name=zojdyo06&public_id=demo-vid1_o05hbg"
+              href="https://player.cloudinary.com/embed/?cloud_name=zojdyo06&public_id=survey-and-question-builder-demo_x7p3vp"
               target="_blank"
               rel="noreferrer"
             >
