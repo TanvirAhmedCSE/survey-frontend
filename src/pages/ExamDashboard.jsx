@@ -52,9 +52,9 @@ export default function ExamDashboard() {
         {hero}
         <div className="card2 empty">
           <span className="empty-icon"><Icon name="help" size={26} /></span>
-          <h3>No questions yet</h3>
-          <p>Create your first question to see results and pending checks here.</p>
-          <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />Create question</Link>
+          <h3>No exams yet</h3>
+          <p>Create your first exam to see results and pending checks here.</p>
+          <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />Create exam</Link>
         </div>
       </>
     );
