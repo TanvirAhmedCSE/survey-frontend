@@ -121,7 +121,7 @@ export default function ExamAnalytics() {
       ) : (
         <>
           <section className="kpis">
-            <Kpi value={k.done.length} label="Examinees (checked)" foot={{ dir: 'flat', text: `${k.rows.length} submitted` }} />
+            <Kpi value={k.done.length} label="Participants (checked)" foot={{ dir: 'flat', text: `${k.rows.length} submitted` }} />
             <Kpi value={k.avg} label="Average marks" foot={{ dir: 'flat', text: `Out of ${k.total}` }} />
             <Kpi value={k.high} label="Highest marks" foot={{ dir: 'flat', text: `Out of ${k.total}` }} />
             <Kpi value={k.low} label="Lowest marks" foot={{ dir: 'flat', text: `Out of ${k.total}` }} />
