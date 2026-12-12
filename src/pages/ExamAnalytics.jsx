@@ -76,7 +76,7 @@ export default function ExamAnalytics() {
     <div className="page-head">
       <div>
         <h1 className="h1">Analytics</h1>
-        <p className="lead">See how participants performed.</p>
+        <p className="lead">See how participants performed in exams.</p>
       </div>
       {withData.length > 0 && (
         <select className="select-sm" value={examId} onChange={(e) => setExamId(e.target.value)} aria-label="Exam">

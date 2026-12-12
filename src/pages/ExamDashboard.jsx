@@ -35,9 +35,9 @@ export default function ExamDashboard() {
     <div className="page-head">
       <div>
         <h1 className="h1">Dashboard</h1>
-        <p className="lead">Welcome back, {firstName}. Here is how your questions are doing.</p>
+        <p className="lead">Welcome back, {firstName}. Here is how your exams are doing.</p>
       </div>
-      <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />New question</Link>
+      <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />New exam</Link>
     </div>
   );
 
@@ -64,8 +64,8 @@ export default function ExamDashboard() {
       {hero}
 
       <section className="kpis">
-        <Kpi value={d.total} label="Total questions" foot={{ dir: 'flat', text: 'Drafts and published' }} />
-        <Kpi value={d.submissions} label="Total submissions" foot={{ dir: 'flat', text: 'All questions' }} />
+        <Kpi value={d.total} label="Total exams" foot={{ dir: 'flat', text: 'Drafts and published' }} />
+        <Kpi value={d.submissions} label="Total submissions" foot={{ dir: 'flat', text: 'All exams' }} />
         <Kpi value={d.pending} label="To check" foot={{ dir: d.pending > 0 ? 'down' : 'flat', text: d.pending > 0 ? 'Answer sheets waiting' : 'All checked' }} />
         <Kpi value={d.running} label="Running now" foot={{ dir: 'flat', text: `${d.live.length - d.running} upcoming` }} />
       </section>
@@ -121,7 +121,7 @@ export default function ExamDashboard() {
           <p className="muted pad">Results appear here after you check answer sheets.</p>
         ) : (
           <div className="ex-scroll">
-            <div className="ex-row ex-head"><span>Question</span><span>Participants</span><span>Average</span><span>Highest</span><span /></div>
+            <div className="ex-row ex-head"><span>Exam</span><span>Participants</span><span>Average</span><span>Highest</span><span /></div>
             {d.results.map(({ e, k }) => (
               <div className="ex-row" key={e.id}>
                 <span className="t-title static">{e.title}</span>
