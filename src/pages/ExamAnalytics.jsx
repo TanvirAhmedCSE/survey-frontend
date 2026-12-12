@@ -78,9 +78,11 @@ export default function ExamAnalytics() {
         <h1 className="h1">Analytics</h1>
         <p className="lead">See how students performed in each exam.</p>
       </div>
-      <select className="select-sm" value={examId} onChange={(e) => setExamId(e.target.value)} aria-label="Exam">
-        {withData.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}
-      </select>
+      {withData.length > 0 && (
+        <select className="select-sm" value={examId} onChange={(e) => setExamId(e.target.value)} aria-label="Exam">
+          {withData.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}
+        </select>
+      )}
     </div>
   );
 
@@ -95,8 +97,8 @@ export default function ExamAnalytics() {
         <div className="card2 empty">
           <span className="empty-icon"><Icon name="chart" size={26} /></span>
           <h3>Nothing to analyse yet</h3>
-          <p>Publish an exam and collect submissions. Results will appear here.</p>
-          <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />Create exam</Link>
+          <p>Publish a question and collect submissions. Results will appear here.</p>
+          <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />Create question</Link>
         </div>
       </>
     );
