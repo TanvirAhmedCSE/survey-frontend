@@ -770,9 +770,9 @@ input[readonly] { background: var(--soft); color: var(--ink-soft); cursor: not-a
 
 /* Sidebar toggle (middle of the sidebar edge) */
 .side-toggle {
-  position: fixed; top: 50%; left: calc(var(--side-w) - 16px); z-index: 45;
+  position: fixed; top: 50%; left: calc(var(--side-w) - 12px); z-index: 45;
   display: flex; align-items: center; justify-content: center;
-  width: 32px; height: 32px; margin-top: -16px; padding: 0;
+  width: 24px; height: 24px; margin-top: -12px; padding: 0;
   border: 1px solid var(--line-strong); border-radius: 50%;
   background: #fff; color: var(--ink); cursor: pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
