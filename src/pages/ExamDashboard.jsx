@@ -54,7 +54,7 @@ export default function ExamDashboard() {
           <span className="empty-icon"><Icon name="help" size={26} /></span>
           <h3>No exams yet</h3>
           <p>Create your first exam to see results and pending checks here.</p>
-          <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />Create exam</Link>
+          <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />Create question</Link>
         </div>
       </>
     );
