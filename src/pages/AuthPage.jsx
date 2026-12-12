@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 
 const POINTS = [
   'Drag, drop questions in survey and examination forms',
@@ -90,7 +91,7 @@ export default function AuthPage({ mode }) {
             <label className="field">Name<input value={form.name} onChange={set('name')} required minLength={2} autoComplete="name" /></label>
           )}
           <label className="field">Email<input type="email" value={form.email} onChange={set('email')} required autoComplete="email" /></label>
-          <label className="field">Password<input type="password" value={form.password} onChange={set('password')} required minLength={6} autoComplete={isReg ? 'new-password' : 'current-password'} /></label>
+          <label className="field">Password<PasswordInput value={form.password} onChange={set('password')} required minLength={6} autoComplete={isReg ? 'new-password' : 'current-password'} /></label>
           {!isReg && <p className="switch"><Link to="/forgot-password">Forgot password?</Link></p>}
           <button className="btn primary block" disabled={busy}>
             {busy ? <Icon name="loader" spin /> : null}

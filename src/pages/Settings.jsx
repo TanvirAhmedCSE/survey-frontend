@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 
 export default function Settings() {
   const { user, updateUser } = useAuth();
@@ -85,15 +86,15 @@ export default function Settings() {
         {box(wMsg)}
         <label className="field">
           Current password
-          <input type="password" value={pw.current} onChange={setP('current')} required autoComplete="current-password" />
+          <PasswordInput value={pw.current} onChange={setP('current')} required autoComplete="current-password" />
         </label>
         <label className="field">
           New password
-          <input type="password" value={pw.next} onChange={setP('next')} required minLength={6} maxLength={72} autoComplete="new-password" />
+          <PasswordInput value={pw.next} onChange={setP('next')} required minLength={6} maxLength={72} autoComplete="new-password" />
         </label>
         <label className="field">
           Confirm new password
-          <input type="password" value={pw.confirm} onChange={setP('confirm')} required minLength={6} maxLength={72} autoComplete="new-password" />
+          <PasswordInput value={pw.confirm} onChange={setP('confirm')} required minLength={6} maxLength={72} autoComplete="new-password" />
         </label>
         <div className="row gap wrap">
           <button className="btn primary" disabled={wBusy || !pw.current || !pw.next || !pw.confirm}>

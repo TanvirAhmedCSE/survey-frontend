@@ -761,3 +761,9 @@ input[readonly] { background: var(--soft); color: var(--ink-soft); cursor: not-a
 /* Watch Demo button */
 .btn.demo { background: #d92d20; border-color: #d92d20; color: #fff; }
 .btn.demo:hover { background: #b42318; border-color: #b42318; }
+
+/* Show / hide password */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { padding-right: 2.7rem; }
+.pw-toggle { position: absolute; top: 0; bottom: 0; right: .3rem; display: flex; align-items: center; justify-content: center; width: 2.2rem; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.pw-toggle:hover { color: var(--ink); }

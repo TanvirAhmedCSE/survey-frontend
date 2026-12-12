@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 
 const COOLDOWN = 60; // seconds before the code can be resent
 
@@ -123,11 +124,11 @@ export default function ForgotPassword() {
                 </label>
                 <label className="field">
                   New password
-                  <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={6} maxLength={72} autoComplete="new-password" />
+                  <PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} required minLength={6} maxLength={72} autoComplete="new-password" />
                 </label>
                 <label className="field">
                   Confirm new password
-                  <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={6} maxLength={72} autoComplete="new-password" />
+                  <PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={6} maxLength={72} autoComplete="new-password" />
                 </label>
                 <button className="btn primary block" disabled={busy || code.length !== 6}>
                   {busy ? <Icon name="loader" spin /> : null}
