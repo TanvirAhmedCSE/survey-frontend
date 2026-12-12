@@ -7,8 +7,8 @@ export const useMode = () => useContext(Ctx);
 // UI text: survey -> question
 export const word = (isQuestion, s) =>
   isQuestion
-    ? s.replace(/Surveys/g, 'Questions').replace(/surveys/g, 'questions')
-        .replace(/Survey/g, 'Question').replace(/survey/g, 'question')
+    ? s.replace(/Surveys/g, 'Exams').replace(/surveys/g, 'exams')
+        .replace(/Survey/g, 'Exam').replace(/survey/g, 'exam')
     : s;
 
 export function ModeProvider({ children }) {

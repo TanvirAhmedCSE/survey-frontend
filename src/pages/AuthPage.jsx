@@ -60,7 +60,7 @@ export default function AuthPage({ mode }) {
       <aside className="auth-aside">
         <span className="brand">
           <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
-          Survey & Question Builder
+          Survey & Exam Builder
         </span>
         <div>
           <h2 className="auth-display">Ask better.<br />Get answers<br />that count.</h2>
@@ -80,7 +80,7 @@ export default function AuthPage({ mode }) {
         <form className="auth-form" onSubmit={submit}>
           <span className="brand auth-mobile-brand">
             <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
-            Survey & Question Builder
+            Survey & Exam Builder
           </span>
           <div>
             <h1 className="h1">{isReg ? 'Create your account' : 'Welcome back'}</h1>

@@ -85,7 +85,7 @@ export default function AppLayout() {
         </Link>
 
         <div className="mode-switch" role="tablist" aria-label="Type">
-          {[['survey', 'Survey'], ['question', 'Question']].map(([m, label]) => (
+          {[['survey', 'Survey'], ['question', 'Exam']].map(([m, label]) => (
             <button
               key={m}
               role="tab"
