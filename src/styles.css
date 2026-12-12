@@ -757,3 +757,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .tag-hard { margin-left: .5rem; padding: .05rem .45rem; border-radius: 4px; background: var(--bad); color: #fff; font-size: .7rem; font-weight: 700; }
 
 input[readonly] { background: var(--soft); color: var(--ink-soft); cursor: not-allowed; }
+
+/* Watch Demo button */
+.btn.demo { background: #d92d20; border-color: #d92d20; color: #fff; }
+.btn.demo:hover { background: #b42318; border-color: #b42318; }
