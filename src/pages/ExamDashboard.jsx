@@ -37,7 +37,7 @@ export default function ExamDashboard() {
         <h1 className="h1">Dashboard</h1>
         <p className="lead">Welcome back, {firstName}. Here is how your exams are doing.</p>
       </div>
-      <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />New exam</Link>
+      <Link to="/surveys/new" className="btn primary"><Icon name="plus" size={18} />New question</Link>
     </div>
   );
 
