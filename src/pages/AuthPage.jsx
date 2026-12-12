@@ -83,7 +83,7 @@ export default function AuthPage({ mode }) {
           </span>
           <div>
             <h1 className="h1">{isReg ? 'Create your account' : 'Welcome back'}</h1>
-            <p className="lead">{isReg ? 'Start building surveys and questions.' : 'Log in to manage your surveys and questions.'}</p>
+            <p className="lead">{isReg ? 'Start building your surveys and questions.' : 'Log in to manage your surveys and questions.'}</p>
           </div>
           {error && <div className="alert">{error}</div>}
           {isReg && (
