@@ -251,6 +251,7 @@ const PATHS = {
       <path d="m2 2 20 20" />
     </>
   ),
+  chevronLeft: <path d="m15 18-6-6 6-6" />,
 };
 
 export default function Icon({ name, size = 18, fill = false, spin = false, className = '' }) {

@@ -18,14 +18,25 @@ const BUILDER_RE = /^\/surveys\/(new|[^/]+\/edit)$/;
 
 export default function AppLayout() {
   const { user, loading, logout } = useAuth();
-  const { mode, setMode, tr } = useMode(); 
+  const { mode, setMode, tr } = useMode();
   const { pathname } = useLocation();
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState(false);
   const [localQ, setLocalQ] = useState('');
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('sideCollapsed') === '1'; } catch { return false; }
+  });
+  const [tablet, setTablet] = useState(() => window.matchMedia('(max-width: 960px)').matches);
 
   useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 960px)');
+    const h = (e) => setTablet(e.matches);
+    mq.addEventListener('change', h);
+    return () => mq.removeEventListener('change', h);
+  }, []);
 
   if (loading)
     return (
@@ -40,11 +51,19 @@ export default function AppLayout() {
   const q = onSurveys ? params.get('q') || '' : localQ;
   const initial = (user.name || '?').trim().charAt(0).toUpperCase();
   const narrow = BUILDER_RE.test(pathname);
+  const visible = tablet ? open : !collapsed; // is the sidebar showing right now?
+
+  function toggleSidebar() {
+    if (tablet) return setOpen((o) => !o);
+    const next = !collapsed;
+    setCollapsed(next);
+    try { localStorage.setItem('sideCollapsed', next ? '1' : '0'); } catch { /* ignore */ }
+  }
 
   function switchMode(m) {
     if (m === mode) return;
     setMode(m);
-    if (!TOP.includes(pathname)) nav('/surveys'); 
+    if (!TOP.includes(pathname)) nav('/surveys');
   }
 
   function onSearch(value) {
@@ -58,7 +77,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="app">
+    <div className={`app ${visible ? '' : 'side-hidden'}`}>
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <Link to="/" className="brand side-brand">
           <span className="brand-mark"><Icon name="clipboard" size={18} /></span>
@@ -103,10 +122,15 @@ export default function AppLayout() {
         </button>
       </aside>
       {open && <button className="backdrop" aria-label="Close menu" onClick={() => setOpen(false)} />}
+      {visible && (
+        <button className="side-toggle" onClick={toggleSidebar} aria-label="Close sidebar" title="Close sidebar">
+          <Icon name="chevronLeft" size={18} />
+        </button>
+      )}
 
       <div className="main-col">
         <header className="topbar">
-          <button className="menu-btn" onClick={() => setOpen(true)} aria-label="Open menu">
+          <button className="menu-btn" onClick={toggleSidebar} aria-label="Open menu">
             <Icon name="menu" size={22} />
           </button>
           <label className="top-search">

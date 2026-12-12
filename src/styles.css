@@ -767,3 +767,25 @@ input[readonly] { background: var(--soft); color: var(--ink-soft); cursor: not-a
 .pw-wrap input { padding-right: 2.7rem; }
 .pw-toggle { position: absolute; top: 0; bottom: 0; right: .3rem; display: flex; align-items: center; justify-content: center; width: 2.2rem; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .pw-toggle:hover { color: var(--ink); }
+
+/* Sidebar toggle (middle of the sidebar edge) */
+.side-toggle {
+  position: fixed; top: 50%; left: calc(var(--side-w) - 16px); z-index: 45;
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; margin-top: -16px; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: 50%;
+  background: #fff; color: var(--ink); cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.side-toggle:hover { background: var(--soft); }
+.app.side-hidden .menu-btn { display: flex; }
+
+@media (min-width: 961px) {
+  .sidebar { transition: transform .2s ease; }
+  .main-col { transition: margin-left .2s ease; }
+  .app.side-hidden .sidebar { transform: translateX(-100%); }
+  .app.side-hidden .main-col { margin-left: 0; }
+}
+@media (max-width: 640px) {
+  .side-toggle { display: none; }
+}
