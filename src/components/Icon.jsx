@@ -236,6 +236,7 @@ const PATHS = {
       <path d="M12 17h.01" />
     </>
   ),
+  play: <path d="M7 4.5v15l12-7.5z" />,
 };
 
 export default function Icon({ name, size = 18, fill = false, spin = false, className = '' }) {

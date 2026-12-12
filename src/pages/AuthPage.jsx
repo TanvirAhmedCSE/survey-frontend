@@ -96,6 +96,17 @@ export default function AuthPage({ mode }) {
             {busy ? <Icon name="loader" spin /> : null}
             {busy ? 'Please wait' : isReg ? 'Create account' : 'Log in'}
           </button>
+          {!isReg && (
+            <a
+              className="btn block"
+              href="https://player.cloudinary.com/embed/?cloud_name=zojdyo06&public_id=demo-vid1_o05hbg"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Icon name="play" size={16} />
+              Watch Demo
+            </a>
+          )}
           <p className="switch">
             {isReg ? (
               <>Already have an account? <Link to="/login">Log in</Link></>
