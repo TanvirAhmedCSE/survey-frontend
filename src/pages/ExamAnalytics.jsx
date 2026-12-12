@@ -137,7 +137,7 @@ export default function ExamAnalytics() {
                     <XAxis dataKey="name" tick={TICK} axisLine={false} tickLine={false} />
                     <YAxis allowDecimals={false} tick={TICK} axisLine={false} tickLine={false} />
                     <Tooltip cursor={{ fill: '#eceeeb' }} contentStyle={{ borderRadius: 6, border: '1px solid #bcc1bc', boxShadow: 'none', fontSize: 13 }} />
-                    <Bar dataKey="value" name="Students" fill="#0b7a55" radius={[6, 6, 0, 0]} maxBarSize={48} />
+                    <Bar dataKey="value" name="Participants" fill="#0b7a55" radius={[6, 6, 0, 0]} maxBarSize={48} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
